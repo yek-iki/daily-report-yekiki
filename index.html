@@ -7,6 +7,7 @@
   <title>ثبت فعالیت روزانه | تقویم شمسی</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -28,7 +29,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: "Sahel", Tahoma, "Segoe UI", sans-serif !important;
+    }
+
+    body, button, input, select, textarea {
+      font-family: "Sahel", "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
     }
 
     body {
