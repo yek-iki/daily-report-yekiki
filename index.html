@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#65a30d" />
+  <title>ثبت فعالیت روزانه | تقویم شمسی</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" />
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+  <style>
+    :root {
+      --primary: #65a30d;
+      --primary-dark: #4d7c0f;
+      --accent: #d97706;
+      --bg: #f4f7ee;
+      --card: #ffffff;
+      --text: #1a2e05;
+      --muted: #4b5563;
+      --border: #d9e6c3;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(77, 124, 15, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Sahel", Tahoma, "Segoe UI", sans-serif !important;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 16px rgba(77, 124, 15, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .app-title { font-size: 1.15rem; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; }
+
+    .date-navigator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 10px 12px;
+      border-radius: 12px;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .current-date-box { text-align: center; flex: 1; }
+    .jalali-date { font-size: 1.2rem; font-weight: 700; }
+    .weekday { font-size: 0.9rem; opacity: 0.95; }
+
+    .holiday-badge {
+      display: inline-block;
+      margin-top: 4px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .occasions-box {
+      margin-top: 10px;
+      font-size: 0.83rem;
+      background: rgba(0, 0, 0, 0.14);
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .quick-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .date-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+    }
+
+    .date-picker-group select {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-size: 0.82rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .container { max-width: 820px; margin: 14px auto; padding: 0 12px; }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .hours-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .hour-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+
+    .hour-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hour-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary-dark);
+      background: #ecfccb;
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+
+    .color-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #94a3b8;
+      cursor: pointer;
+    }
+
+    .color-swatch.active { box-shadow: 0 0 0 2px #1a2e05; transform: scale(1.1); }
+    .custom-color-input { width: 26px; height: 24px; border: none; background: none; cursor: pointer; }
+
+    .clear-color-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .activity-input {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .activity-input:focus { border-color: var(--primary); }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: #65a30d; color: #fff; }
+    .btn-secondary { background: #365314; color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid currentColor; color: inherit; }
+    .full-width { width: 100%; display: block; text-align: center; }
+    .hidden { display: none !important; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 46, 5, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-content {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: #f4f7ee;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 { font-size: 1rem; }
+    .close-modal { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-footer { padding: 12px 16px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); }
+    .radio-option { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
+    .range-inputs { display: flex; flex-direction: column; gap: 8px; padding-right: 22px; font-size: 0.85rem; }
+    .help-text { font-size: 0.85rem; color: var(--muted); }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+    .file-label { cursor: pointer; }
+
+    .app-footer {
+      text-align: center;
+      margin-top: 28px;
+      padding: 16px 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .app-footer a { color: var(--primary-dark); text-decoration: none; font-weight: 700; }
+
+    @media (max-width: 520px) {
+      .jalali-date { font-size: 1.05rem; }
+      .quick-tools { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <h1 class="app-title">دفتر ثبت فعالیت روزانه</h1>
+      <div class="header-actions">
+        <button id="installBtn" class="btn btn-accent hidden" title="نصب برنامه">نصب برنامه</button>
+        <button id="todayBtn" class="btn btn-outline">امروز</button>
+      </div>
+    </div>
+
+    <div class="date-navigator">
+      <button id="prevDayBtn" class="nav-btn" aria-label="روز قبل">◀ روز قبل</button>
+      <div class="current-date-box">
+        <div id="jalaliDateDisplay" class="jalali-date">...</div>
+        <div id="weekdayDisplay" class="weekday">...</div>
+        <div id="holidayBadge" class="holiday-badge hidden">تعطیل رسمی</div>
+      </div>
+      <button id="nextDayBtn" class="nav-btn" aria-label="روز بعد">روز بعد ▶</button>
+    </div>
+
+    <div class="occasions-box" id="occasionsDisplay">در حال بارگذاری مناسبت‌ها...</div>
+
+    <div class="quick-tools">
+      <div class="date-picker-group">
+        <span>رفتن به تاریخ:</span>
+        <select id="jumpDay" aria-label="روز"></select>
+        <select id="jumpMonth" aria-label="ماه"></select>
+        <select id="jumpYear" aria-label="سال"></select>
+        <button id="jumpBtn" class="btn btn-outline" type="button">برو</button>
+      </div>
+      <button id="openExportModalBtn" class="btn btn-primary">خروجی Excel</button>
+      <button id="openBackupModalBtn" class="btn btn-secondary">پشتیبان‌گیری</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="status-bar">
+      <span id="saveStatus">همه تغییرات در حافظه دستگاه ذخیره می‌شوند.</span>
+      <span id="filledCount">۰ ساعت ثبت‌شده</span>
+    </section>
+
+    <section id="hoursContainer" class="hours-list" aria-label="جدول ساعات روز"></section>
+  </main>
+
+  <footer class="app-footer">
+    ساخته شده با یک موسسه امامی |
+    <a href="https://eitaa.com/yekiki" target="_blank" rel="noopener noreferrer">eitaa.com/yekiki</a>
+  </footer>
+
+  <!-- مدال خروجی اکسل -->
+  <div id="exportModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>دریافت گزارش Excel (XLSX)</h2>
+        <button class="close-modal" data-close="exportModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="radio-option"><input type="radio" name="exportRange" value="today" checked /><span>فقط همین روز</span></label>
+        <label class="radio-option"><input type="radio" name="exportRange" value="month" /><span>کل ماه جاری شمسی</span></label>
+        <label class="radio-option"><input type="radio" name="exportRange" value="custom" /><span>بازه تاریخی دلخواه</span></label>
+        <div id="customRangeInputs" class="range-inputs hidden">
+          <label>از تاریخ: <input type="date" id="exportStartDate" /></label>
+          <label>تا تاریخ: <input type="date" id="exportEndDate" /></label>
+        </div>
+        <label class="radio-option"><input type="radio" name="exportRange" value="all" /><span>تمام روزهای ثبت‌شده</span></label>
+      </div>
+      <div class="modal-footer">
+        <button id="runExportBtn" class="btn btn-primary">دانلود فایل Excel</button>
+        <button class="btn btn-outline" data-close="exportModal">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدال پشتیبان‌گیری -->
+  <div id="backupModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>پشتیبان‌گیری و بازیابی اطلاعات</h2>
+        <button class="close-modal" data-close="backupModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="help-text">اطلاعات شما فقط روی همین دستگاه ذخیره می‌شوند. برای اطمینان از عدم ازدست‌رفتن داده‌ها، می‌توانید نسخه پشتیبان (JSON) تهیه کنید.</p>
+        <button id="downloadBackupBtn" class="btn btn-primary full-width">دانلود نسخه پشتیبان</button>
+        <hr class="divider" />
+        <label for="restoreFileInput" class="btn btn-secondary full-width file-label">
+          انتخاب فایل پشتیبان برای بازیابی
+          <input type="file" id="restoreFileInput" accept=".json" hidden />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="backupModal">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- ۱. تقویم شمسی ----------
+    const JALALI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+    const WEEKDAYS_FA = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+
+    function gregorianToJalali(gy, gm, gd) {
+      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      let gy2 = gm > 2 ? gy + 1 : gy;
+      let days = 355666 + 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+      let jy = -1595 + 33 * Math.floor(days / 12053);
+      days %= 12053;
+      jy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+      let jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      let jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+      return { jy, jm, jd };
+    }
+
+    function jalaliToGregorian(jy, jm, jd) {
+      jy += 1595;
+      let days = -355668 + 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+      let gy = 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm;
+      for (gm = 1; gm <= 12 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+      return new Date(gy, gm - 1, gd);
+    }
+
+    function toPersianDigits(input) {
+      const digits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+      return String(input).replace(/\d/g, (d) => digits[d]);
+    }
+
+    function formatDateKey(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+    }
+
+    const FIXED_SOLAR_OCCASIONS = {
+      "01-01": { list: ["جشن نوروز / جشن سال نو"], holiday: true },
+      "01-02": { list: ["عید نوروز"], holiday: true },
+      "01-03": { list: ["عید نوروز"], holiday: true },
+      "01-04": { list: ["عید نوروز"], holiday: true },
+      "01-12": { list: ["روز جمهوری اسلامی"], holiday: true },
+      "01-13": { list: ["جشن سیزده‌به‌در / روز طبیعت"], holiday: true },
+      "02-01": { list: ["روز بزرگداشت سعدی"], holiday: false },
+      "02-12": { list: ["روز معلم"], holiday: false },
+      "02-25": { list: ["روز بزرگداشت فردوسی"], holiday: false },
+      "03-14": { list: ["رحلت حضرت امام خمینی"], holiday: true },
+      "03-15": { list: ["قیام ۱۵ خرداد"], holiday: true },
+      "04-01": { list: ["جشن آب‌پاشونک / آغاز تابستان"], holiday: false },
+      "04-14": { list: ["روز قلم"], holiday: false },
+      "06-01": { list: ["روز بزرگداشت ابوعلی سینا و روز پزشک"], holiday: false },
+      "07-01": { list: ["آغاز سال تحصیلی"], holiday: false },
+      "07-20": { list: ["روز بزرگداشت حافظ"], holiday: false },
+      "08-13": { list: ["روز دانش‌آموز"], holiday: false },
+      "09-16": { list: ["روز دانشجو"], holiday: false },
+      "09-30": { list: ["شب یلدا"], holiday: false },
+      "10-05": { list: ["روز ایمنی در برابر زلزله"], holiday: false },
+      "11-22": { list: ["پیروزی انقلاب اسلامی"], holiday: true },
+      "12-05": { list: ["روز بزرگداشت خواجه نصیرالدین طوسی و روز مهندس"], holiday: false },
+      "12-29": { list: ["روز ملی شدن صنعت نفت ایران"], holiday: true }
+    };
+
+    function getJalaliInfo(dateObj) {
+      const { jy, jm, jd } = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate());
+      const weekdayIndex = dateObj.getDay();
+      const shortKey = `${String(jm).padStart(2, "0")}-${String(jd).padStart(2, "0")}`;
+      const entry = FIXED_SOLAR_OCCASIONS[shortKey];
+      const isFriday = weekdayIndex === 5;
+      return {
+        jy, jm, jd,
+        weekday: WEEKDAYS_FA[weekdayIndex],
+        fullText: `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1]} ${toPersianDigits(jy)}`,
+        occasions: entry ? entry.list : (isFriday ? ["جمعه (تعطیل هفتگی)"] : []),
+        isHoliday: entry ? (entry.holiday || isFriday) : isFriday
+      };
+    }
+
+    // ---------- ۲. دیتابیس آفلاین IndexedDB ----------
+    const DB_NAME = "DailyTrackerJalaliDB";
+    const DB_VERSION = 1;
+    const STORE_ACTIVITIES = "activities";
+    let dbInstance = null;
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_ACTIVITIES)) {
+            const store = db.createObjectStore(STORE_ACTIVITIES, { keyPath: "id" });
+            store.createIndex("dateKey", "dateKey", { unique: false });
+          }
+        };
+        request.onsuccess = (e) => { dbInstance = e.target.result; resolve(dbInstance); };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveHourEntry(dateKey, hour, text, color) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ACTIVITIES, "readwrite");
+        const store = tx.objectStore(STORE_ACTIVITIES);
+        const id = `${dateKey}_${hour}`;
+        if (!text.trim() && !color) store.delete(id);
+        else store.put({ id, dateKey, hour, text, color: color || "", updatedAt: Date.now() });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getEntriesByDate(dateKey) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ACTIVITIES, "readonly");
+        const request = tx.objectStore(STORE_ACTIVITIES).index("dateKey").getAll(dateKey);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function getAllEntries() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction(STORE_ACTIVITIES, "readonly").objectStore(STORE_ACTIVITIES).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function restoreAllEntries(entries) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ACTIVITIES, "readwrite");
+        const store = tx.objectStore(STORE_ACTIVITIES);
+        entries.forEach((item) => {
+          if (item.id && item.dateKey !== undefined && item.hour !== undefined) store.put(item);
+        });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // ---------- ۳. رابط کاربری و ساعت‌ها ----------
+    const START_HOUR = 5;
+    const END_HOUR = 23;
+    const PRESET_COLORS = ["#dcfce7", "#dbeafe", "#fef3c7", "#fce7f3", "#ede9fe", "#fee2e2", "#e0f2fe"];
+    let currentDate = new Date();
+    let deferredInstallPrompt = null;
+
+    function getContrastTextColor(hex) {
+      if (!hex || !hex.startsWith("#")) return "#0f172a";
+      const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58 ? "#0f172a" : "#ffffff";
+    }
+
+    function showSaveStatus(message) {
+      const el = document.getElementById("saveStatus");
+      if (el) el.textContent = message;
+    }
+
+    async function renderDay() {
+      const dateKey = formatDateKey(currentDate);
+      const info = getJalaliInfo(currentDate);
+
+      document.getElementById("jalaliDateDisplay").textContent = info.fullText;
+      document.getElementById("weekdayDisplay").textContent = info.weekday;
+      document.getElementById("jumpDay").value = info.jd;
+      document.getElementById("jumpMonth").value = info.jm;
+      document.getElementById("jumpYear").value = info.jy;
+      document.getElementById("holidayBadge").classList.toggle("hidden", !info.isHoliday);
+      document.getElementById("occasionsDisplay").textContent = info.occasions.length
+        ? "مناسبت: " + info.occasions.join(" | ")
+        : "مناسبتی ثبت نشده است.";
+
+      let entryMap = {};
+      try {
+        const entries = await getEntriesByDate(dateKey);
+        entries.forEach((e) => (entryMap[e.hour] = e));
+      } catch (err) {
+        showSaveStatus("خطا در دسترسی به حافظه مرورگر.");
+      }
+
+      const container = document.getElementById("hoursContainer");
+      container.innerHTML = "";
+      let filledCount = 0;
+
+      for (let h = START_HOUR; h < END_HOUR; h++) {
+        const data = entryMap[h] || { text: "", color: "" };
+        if (data.text.trim()) filledCount++;
+
+        const card = document.createElement("div");
+        card.className = "hour-card";
+        const header = document.createElement("div");
+        header.className = "hour-card-header";
+        const label = document.createElement("span");
+        label.className = "hour-label";
+        label.textContent = `ساعت ${toPersianDigits(h)} تا ${toPersianDigits(h + 1)}`;
+        const colorControls = document.createElement("div");
+        colorControls.className = "color-controls";
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "activity-input";
+        textarea.placeholder = "فعالیت این ساعت را بنویسید...";
+        textarea.value = data.text;
+        let currentColor = data.color || "";
+
+        const applyColorStyle = (hex) => {
+          currentColor = hex;
+          textarea.style.backgroundColor = hex || "#ffffff";
+          textarea.style.color = hex ? getContrastTextColor(hex) : "#0f172a";
+          colorControls.querySelectorAll(".color-swatch").forEach((sw) => {
+            sw.classList.toggle("active", sw.dataset.color === hex);
+          });
+        };
+
+        const persist = async () => {
+          showSaveStatus("در حال ذخیره...");
+          await saveHourEntry(dateKey, h, textarea.value, currentColor);
+          showSaveStatus("ذخیره شد.");
+          const entries = await getEntriesByDate(dateKey);
+          document.getElementById("filledCount").textContent = `${toPersianDigits(entries.filter((e) => e.text.trim()).length)} ساعت ثبت‌شده`;
+        };
+
+        PRESET_COLORS.forEach((colorHex) => {
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "color-swatch";
+          sw.style.backgroundColor = colorHex;
+          sw.dataset.color = colorHex;
+          sw.addEventListener("click", () => { applyColorStyle(colorHex); persist(); });
+          colorControls.appendChild(sw);
+        });
+
+        const customPicker = document.createElement("input");
+        customPicker.type = "color";
+        customPicker.className = "custom-color-input";
+        customPicker.value = currentColor || "#ffffff";
+        customPicker.addEventListener("input", () => { applyColorStyle(customPicker.value); persist(); });
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "clear-color-btn";
+        clearBtn.textContent = "حذف رنگ";
+        clearBtn.addEventListener("click", () => { applyColorStyle(""); persist(); });
+
+        colorControls.appendChild(customPicker);
+        colorControls.appendChild(clearBtn);
+
+        let debounceTimer;
+        textarea.addEventListener("input", () => {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(persist, 300);
+        });
+
+        applyColorStyle(currentColor);
+        header.appendChild(label);
+        header.appendChild(colorControls);
+        card.appendChild(header);
+        card.appendChild(textarea);
+        container.appendChild(card);
+      }
+
+      document.getElementById("filledCount").textContent = `${toPersianDigits(filledCount)} ساعت ثبت‌شده`;
+    }
+
+    async function exportToExcel(mode) {
+      if (typeof ExcelJS === "undefined") {
+        alert("کتابخانه اکسل بارگذاری نشده است.");
+        return;
+      }
+      const allEntries = await getAllEntries();
+      let filtered = allEntries;
+      const todayKey = formatDateKey(currentDate);
+      const currentInfo = getJalaliInfo(currentDate);
+
+      if (mode === "today") filtered = allEntries.filter((e) => e.dateKey === todayKey);
+      else if (mode === "month") filtered = allEntries.filter((e) => {
+        const [y, m, d] = e.dateKey.split("-").map(Number);
+        const j = gregorianToJalali(y, m, d);
+        return j.jy === currentInfo.jy && j.jm === currentInfo.jm;
+      });
+      else if (mode === "custom") {
+        const start = document.getElementById("exportStartDate").value;
+        const end = document.getElementById("exportEndDate").value;
+        if (start && end) filtered = allEntries.filter((e) => e.dateKey >= start && e.dateKey <= end);
+      }
+
+      filtered.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.hour - b.hour);
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet("گزارش فعالیت‌ها", { views: [{ rightToLeft: true }] });
+      sheet.columns = [
+        { header: "تاریخ شمسی", key: "date", width: 18 },
+        { header: "روز هفته", key: "weekday", width: 14 },
+        { header: "مناسبت روز", key: "occasion", width: 28 },
+        { header: "ساعت", key: "hour", width: 14 },
+        { header: "فعالیت ثبت‌شده", key: "activity", width: 42 }
+      ];
+      sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+      sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF65A30D" } };
+      sheet.getRow(1).alignment = { horizontal: "center", vertical: "middle" };
+
+      filtered.forEach((item) => {
+        const [y, m, d] = item.dateKey.split("-").map(Number);
+        const info = getJalaliInfo(new Date(y, m - 1, d));
+        const row = sheet.addRow({
+          date: info.fullText, weekday: info.weekday,
+          occasion: info.occasions.join(" | ") || "-",
+          hour: `${toPersianDigits(item.hour)} تا ${toPersianDigits(item.hour + 1)}`,
+          activity: item.text
+        });
+        row.alignment = { horizontal: "right", vertical: "middle", wrapText: true };
+        if (item.color && item.color.startsWith("#")) {
+          const cell = row.getCell("activity");
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + item.color.slice(1).toUpperCase() } };
+          cell.font = { color: { argb: getContrastTextColor(item.color) === "#ffffff" ? "FFFFFFFF" : "FF0F172A" } };
+        }
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `daily-activities-${todayKey}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const daySel = document.getElementById("jumpDay");
+      const monthSel = document.getElementById("jumpMonth");
+      const yearSel = document.getElementById("jumpYear");
+
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement("option"); opt.value = d; opt.textContent = toPersianDigits(d); daySel.appendChild(opt);
+      }
+      JALALI_MONTHS.forEach((mName, idx) => {
+        const opt = document.createElement("option"); opt.value = idx + 1; opt.textContent = mName; monthSel.appendChild(opt);
+      });
+      for (let y = 1395; y <= 1420; y++) {
+        const opt = document.createElement("option"); opt.value = y; opt.textContent = toPersianDigits(y); yearSel.appendChild(opt);
+      }
+
+      renderDay();
+
+      document.getElementById("jumpBtn").addEventListener("click", () => {
+        currentDate = jalaliToGregorian(Number(yearSel.value), Number(monthSel.value), Number(daySel.value));
+        renderDay();
+      });
+      document.getElementById("prevDayBtn").addEventListener("click", () => { currentDate.setDate(currentDate.getDate() - 1); renderDay(); });
+      document.getElementById("nextDayBtn").addEventListener("click", () => { currentDate.setDate(currentDate.getDate() + 1); renderDay(); });
+      document.getElementById("todayBtn").addEventListener("click", () => { currentDate = new Date(); renderDay(); });
+      document.getElementById("openExportModalBtn").addEventListener("click", () => document.getElementById("exportModal").classList.remove("hidden"));
+      document.getElementById("openBackupModalBtn").addEventListener("click", () => document.getElementById("backupModal").classList.remove("hidden"));
+      document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.add("hidden")));
+      document.querySelectorAll('input[name="exportRange"]').forEach((radio) => radio.addEventListener("change", (e) => {
+        document.getElementById("customRangeInputs").classList.toggle("hidden", e.target.value !== "custom");
+      }));
+      document.getElementById("runExportBtn").addEventListener("click", async () => {
+        await exportToExcel(document.querySelector('input[name="exportRange"]:checked').value);
+        document.getElementById("exportModal").classList.add("hidden");
+      });
+      document.getElementById("downloadBackupBtn").addEventListener("click", async () => {
+        const blob = new Blob([JSON.stringify(await getAllEntries(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `daily-tracker-backup-${formatDateKey(new Date())}.json`; a.click(); URL.revokeObjectURL(url);
+      });
+      document.getElementById("restoreFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const entries = JSON.parse(await file.text());
+          if (Array.isArray(entries)) { await restoreAllEntries(entries); alert("بازیابی اطلاعات با موفقیت انجام شد."); renderDay(); }
+        } catch { alert("فایل پشتیبان معتبر نیست."); }
+      });
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installBtn").classList.remove("hidden");
+      });
+      document.getElementById("installBtn").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null; document.getElementById("installBtn").classList.add("hidden");
+      });
+    });
+  </script>
+</body>
+</html>

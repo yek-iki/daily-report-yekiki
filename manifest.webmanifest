@@ -1,0 +1,19 @@
+{
+  "name": "دفتر ثبت فعالیت روزانه (تقویم شمسی)",
+  "short_name": "ثبت فعالیت",
+  "description": "وب‌اپلیکیشن آفلاین ثبت فعالیت روزانه بر اساس تقویم شمسی با خروجی Excel",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
