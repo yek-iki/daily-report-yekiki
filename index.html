@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --primary: #65a30d;
@@ -111,6 +112,13 @@
       margin-top: 12px;
       align-items: center;
       justify-content: space-between;
+    }
+
+    .tools-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
     }
 
     .date-picker-group {
@@ -275,7 +283,7 @@
 
     @media (max-width: 520px) {
       .jalali-date { font-size: 1.05rem; }
-      .quick-tools { justify-content: center; }
+      .quick-tools, .tools-actions { justify-content: center; }
     }
   </style>
 </head>
@@ -309,8 +317,11 @@
         <select id="jumpYear" aria-label="سال"></select>
         <button id="jumpBtn" class="btn btn-outline" type="button">برو</button>
       </div>
-      <button id="openExportModalBtn" class="btn btn-primary">خروجی Excel</button>
-      <button id="openBackupModalBtn" class="btn btn-secondary">پشتیبان‌گیری</button>
+      <div class="tools-actions">
+        <button id="openExportModalBtn" class="btn btn-primary" type="button">خروجی Excel</button>
+        <button id="openBackupModalBtn" class="btn btn-secondary" type="button">پشتیبان‌گیری</button>
+        <button id="googleSyncBtn" class="btn btn-accent" type="button">ورود با گوگل (سینک)</button>
+      </div>
     </div>
   </header>
 
@@ -346,8 +357,8 @@
         <label class="radio-option"><input type="radio" name="exportRange" value="all" /><span>تمام روزهای ثبت‌شده</span></label>
       </div>
       <div class="modal-footer">
-        <button id="runExportBtn" class="btn btn-primary">دانلود فایل Excel</button>
-        <button class="btn btn-outline" data-close="exportModal">انصراف</button>
+        <button id="runExportBtn" class="btn btn-primary" type="button">دانلود فایل Excel</button>
+        <button class="btn btn-outline" data-close="exportModal" type="button">انصراف</button>
       </div>
     </div>
   </div>
@@ -360,8 +371,8 @@
         <button class="close-modal" data-close="backupModal">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="help-text">اطلاعات شما فقط روی همین دستگاه ذخیره می‌شوند. برای اطمینان از عدم ازدست‌رفتن داده‌ها، می‌توانید نسخه پشتیبان (JSON) تهیه کنید.</p>
-        <button id="downloadBackupBtn" class="btn btn-primary full-width">دانلود نسخه پشتیبان</button>
+        <p class="help-text">اطلاعات شما به‌صورت آفلاین روی همین دستگاه ذخیره می‌شوند. می‌توانید علاوه بر سینک با گوگل درایو، نسخه پشتیبان دستی (JSON) هم تهیه کنید.</p>
+        <button id="downloadBackupBtn" class="btn btn-primary full-width" type="button">دانلود نسخه پشتیبان</button>
         <hr class="divider" />
         <label for="restoreFileInput" class="btn btn-secondary full-width file-label">
           انتخاب فایل پشتیبان برای بازیابی
@@ -369,7 +380,7 @@
         </label>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline" data-close="backupModal">بستن</button>
+        <button class="btn btn-outline" data-close="backupModal" type="button">بستن</button>
       </div>
     </div>
   </div>
@@ -487,9 +498,15 @@
         const tx = db.transaction(STORE_ACTIVITIES, "readwrite");
         const store = tx.objectStore(STORE_ACTIVITIES);
         const id = `${dateKey}_${hour}`;
-        if (!text.trim() && !color) store.delete(id);
-        else store.put({ id, dateKey, hour, text, color: color || "", updatedAt: Date.now() });
-        tx.oncomplete = () => resolve(true);
+        if (!text.trim() && !color) {
+          store.delete(id);
+        } else {
+          store.put({ id, dateKey, hour, text, color: color || "", updatedAt: Date.now() });
+        }
+        tx.oncomplete = () => {
+          scheduleDriveSync();
+          resolve(true);
+        };
         tx.onerror = () => reject(tx.error);
       });
     }
@@ -519,11 +536,150 @@
         const tx = db.transaction(STORE_ACTIVITIES, "readwrite");
         const store = tx.objectStore(STORE_ACTIVITIES);
         entries.forEach((item) => {
-          if (item.id && item.dateKey !== undefined && item.hour !== undefined) store.put(item);
+          if (item && item.id && item.dateKey !== undefined && item.hour !== undefined) store.put(item);
         });
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => reject(tx.error);
       });
+    }
+
+    // ---------- ۲.۵ سینک خودکار با Google Drive (appDataFolder) ----------
+    const GOOGLE_CLIENT_ID = "264565563900-d3m4a3se81131sa52c81ef9rajqkmt6s.apps.googleusercontent.com.apps.googleusercontent.com";
+    const DRIVE_FILE_NAME = "daily-tracker-data.json";
+    const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
+
+    let tokenClient = null;
+    let googleAccessToken = null;
+    let driveFileId = null;
+    let cloudSyncTimer = null;
+
+    function initGoogleAuth() {
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) return false;
+      if (!tokenClient) {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: DRIVE_SCOPE,
+          callback: async (resp) => {
+            if (resp.error) {
+              showSaveStatus("ورود با گوگل انجام نشد.");
+              return;
+            }
+            googleAccessToken = resp.access_token;
+            document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
+            await syncWithGoogleDrive(true);
+          }
+        });
+      }
+      return true;
+    }
+
+    function connectGoogleDrive() {
+      if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.startsWith("YOUR_GOOGLE")) {
+        alert("ابتدا Client ID گوگل را در کد index.html قرار دهید.");
+        return;
+      }
+      if (!initGoogleAuth()) {
+        alert("سرویس گوگل هنوز بارگذاری نشده است؛ اتصال اینترنت را بررسی کنید.");
+        return;
+      }
+      tokenClient.requestAccessToken({ prompt: googleAccessToken ? "" : "consent" });
+    }
+
+    async function findOrCreateDriveFile() {
+      if (driveFileId) return driveFileId;
+
+      const listUrl =
+        "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder" +
+        "&fields=files(id,name)&q=" +
+        encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+
+      const res = await fetch(listUrl, {
+        headers: { Authorization: `Bearer ${googleAccessToken}` }
+      });
+      const data = await res.json();
+
+      if (data.files && data.files.length > 0) {
+        driveFileId = data.files[0].id;
+        return driveFileId;
+      }
+
+      const createRes = await fetch("https://www.googleapis.com/drive/v3/files", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${googleAccessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: DRIVE_FILE_NAME,
+          parents: ["appDataFolder"]
+        })
+      });
+      const created = await createRes.json();
+      driveFileId = created.id;
+      return driveFileId;
+    }
+
+    async function syncWithGoogleDrive(isInitial = false) {
+      if (!googleAccessToken) return;
+      showSaveStatus("در حال همگام‌سازی با گوگل درایو...");
+      try {
+        const fileId = await findOrCreateDriveFile();
+
+        let remoteEntries = [];
+        const downloadRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+          { headers: { Authorization: `Bearer ${googleAccessToken}` } }
+        );
+        if (downloadRes.ok) {
+          const text = await downloadRes.text();
+          if (text.trim()) {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) remoteEntries = parsed;
+          }
+        }
+
+        const localEntries = await getAllEntries();
+        const mergedMap = {};
+
+        remoteEntries.forEach((e) => {
+          if (e && e.id) mergedMap[e.id] = e;
+        });
+
+        localEntries.forEach((local) => {
+          if (!local || !local.id) return;
+          const remote = mergedMap[local.id];
+          if (!remote || (local.updatedAt || 0) >= (remote.updatedAt || 0)) {
+            mergedMap[local.id] = local;
+          }
+        });
+
+        const mergedList = Object.values(mergedMap);
+        await restoreAllEntries(mergedList);
+
+        await fetch(
+          `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${googleAccessToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(mergedList)
+          }
+        );
+
+        if (isInitial) await renderDay();
+        showSaveStatus("با گوگل درایو همگام‌سازی شد ✓");
+      } catch (err) {
+        console.warn("Google Drive sync error:", err);
+        showSaveStatus("خطا در سینک ابری؛ اطلاعات روی دستگاه ذخیره شده‌اند.");
+      }
+    }
+
+    function scheduleDriveSync() {
+      if (!googleAccessToken) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => syncWithGoogleDrive(false), 1500);
     }
 
     // ---------- ۳. رابط کاربری و ساعت‌ها ----------
@@ -602,7 +758,7 @@
         const persist = async () => {
           showSaveStatus("در حال ذخیره...");
           await saveHourEntry(dateKey, h, textarea.value, currentColor);
-          showSaveStatus("ذخیره شد.");
+          showSaveStatus(googleAccessToken ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
           const entries = await getEntriesByDate(dateKey);
           document.getElementById("filledCount").textContent = `${toPersianDigits(entries.filter((e) => e.text.trim()).length)} ساعت ثبت‌شده`;
         };
@@ -736,6 +892,7 @@
       document.getElementById("prevDayBtn").addEventListener("click", () => { currentDate.setDate(currentDate.getDate() - 1); renderDay(); });
       document.getElementById("nextDayBtn").addEventListener("click", () => { currentDate.setDate(currentDate.getDate() + 1); renderDay(); });
       document.getElementById("todayBtn").addEventListener("click", () => { currentDate = new Date(); renderDay(); });
+      document.getElementById("googleSyncBtn").addEventListener("click", connectGoogleDrive);
       document.getElementById("openExportModalBtn").addEventListener("click", () => document.getElementById("exportModal").classList.remove("hidden"));
       document.getElementById("openBackupModalBtn").addEventListener("click", () => document.getElementById("backupModal").classList.remove("hidden"));
       document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.add("hidden")));
@@ -756,7 +913,12 @@
         if (!file) return;
         try {
           const entries = JSON.parse(await file.text());
-          if (Array.isArray(entries)) { await restoreAllEntries(entries); alert("بازیابی اطلاعات با موفقیت انجام شد."); renderDay(); }
+          if (Array.isArray(entries)) {
+            await restoreAllEntries(entries);
+            scheduleDriveSync();
+            alert("بازیابی اطلاعات با موفقیت انجام شد.");
+            renderDay();
+          }
         } catch { alert("فایل پشتیبان معتبر نیست."); }
       });
 
