@@ -544,14 +544,27 @@
     }
 
     // ---------- ۲.۵ سینک خودکار با Google Drive (appDataFolder) ----------
-    const GOOGLE_CLIENT_ID = "558791483489-v7m365cld1em6n5kmppqg2uqe860vvam.apps.googleusercontent.com";
+    const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
     const DRIVE_FILE_NAME = "daily-tracker-data.json";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
 
     let tokenClient = null;
-    let googleAccessToken = null;
-    let driveFileId = null;
+    let googleAccessToken = localStorage.getItem("gdrive_token") || null;
+    let tokenExpiresAt = Number(localStorage.getItem("gdrive_token_exp") || 0);
+    let driveFileId = localStorage.getItem("gdrive_file_id") || null;
     let cloudSyncTimer = null;
+
+    function isTokenValid() {
+      return googleAccessToken && Date.now() < tokenExpiresAt;
+    }
+
+    function saveToken(accessToken, expiresInSeconds) {
+      googleAccessToken = accessToken;
+      tokenExpiresAt = Date.now() + (expiresInSeconds - 60) * 1000;
+      localStorage.setItem("gdrive_token", googleAccessToken);
+      localStorage.setItem("gdrive_token_exp", String(tokenExpiresAt));
+      document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
+    }
 
     function initGoogleAuth() {
       if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) return false;
@@ -564,8 +577,7 @@
               showSaveStatus("ورود با گوگل انجام نشد.");
               return;
             }
-            googleAccessToken = resp.access_token;
-            document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
+            saveToken(resp.access_token, Number(resp.expires_in || 3600));
             await syncWithGoogleDrive(true);
           }
         });
@@ -582,7 +594,9 @@
         alert("سرویس گوگل هنوز بارگذاری نشده است؛ اتصال اینترنت را بررسی کنید.");
         return;
       }
-      tokenClient.requestAccessToken({ prompt: googleAccessToken ? "" : "consent" });
+      const hasConnectedBefore = localStorage.getItem("gdrive_connected") === "1";
+      localStorage.setItem("gdrive_connected", "1");
+      tokenClient.requestAccessToken({ prompt: hasConnectedBefore ? "" : "consent" });
     }
 
     async function findOrCreateDriveFile() {
@@ -600,6 +614,7 @@
 
       if (data.files && data.files.length > 0) {
         driveFileId = data.files[0].id;
+        localStorage.setItem("gdrive_file_id", driveFileId);
         return driveFileId;
       }
 
@@ -616,11 +631,12 @@
       });
       const created = await createRes.json();
       driveFileId = created.id;
+      localStorage.setItem("gdrive_file_id", driveFileId);
       return driveFileId;
     }
 
     async function syncWithGoogleDrive(isInitial = false) {
-      if (!googleAccessToken) return;
+      if (!isTokenValid()) return;
       showSaveStatus("در حال همگام‌سازی با گوگل درایو...");
       try {
         const fileId = await findOrCreateDriveFile();
@@ -677,7 +693,7 @@
     }
 
     function scheduleDriveSync() {
-      if (!googleAccessToken) return;
+      if (!isTokenValid()) return;
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => syncWithGoogleDrive(false), 1500);
     }
@@ -758,7 +774,7 @@
         const persist = async () => {
           showSaveStatus("در حال ذخیره...");
           await saveHourEntry(dateKey, h, textarea.value, currentColor);
-          showSaveStatus(googleAccessToken ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
           const entries = await getEntriesByDate(dateKey);
           document.getElementById("filledCount").textContent = `${toPersianDigits(entries.filter((e) => e.text.trim()).length)} ساعت ثبت‌شده`;
         };
@@ -884,6 +900,11 @@
       }
 
       renderDay();
+
+      if (isTokenValid()) {
+        document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
+        syncWithGoogleDrive(true);
+      }
 
       document.getElementById("jumpBtn").addEventListener("click", () => {
         currentDate = jalaliToGregorian(Number(yearSel.value), Number(monthSel.value), Number(daySel.value));
