@@ -617,6 +617,26 @@
     padding: 1px 5px;
     border-radius: 6px;
   }
+    /* حذف دایره رنگی قبلی */
+.acad-table .color-dot,
+.acad-table .acad-color-btn,
+.acad-table input[type="color"] {
+  display: none !important;
+}
+
+/* قابلیت کلیک روی تاریخ */
+.acad-table .acad-date {
+  cursor: pointer;
+  user-select: none;
+  border-radius: 4px;
+  padding: 2px 4px;
+  display: inline-block;
+}
+
+/* فقط سه رنگ: قرمز، زرد، سبز */
+.acad-table td.bg-red    { background-color: #fee2e2 !important; } /* قرمز ملایم */
+.acad-table td.bg-yellow { background-color: #fef9c3 !important; } /* زرد ملایم */
+.acad-table td.bg-green  { background-color: #dcfce7 !important; } /* سبز ملایم */
   </style>
 </head>
 <body>
@@ -1756,6 +1776,28 @@
         deferredInstallPrompt = null; document.getElementById("installBtn").classList.add("hidden");
       });
     });
+    // چرخه رنگ‌های تقویم تحصیلی با کلیک روی تاریخ
+const acadColors = ['', 'bg-red', 'bg-yellow', 'bg-green'];
+
+document.addEventListener('click', function (e) {
+  // تشخیص کلیک روی تاریخ داخل جدول تقویم تحصیلی
+  const dateEl = e.target.closest('.acad-date');
+  if (!dateEl) return;
+
+  const cell = dateEl.closest('td');
+  if (!cell) return;
+
+  // پیدا کردن رنگ فعلی و رفتن به رنگ بعدی
+  let currentIndex = acadColors.findIndex(c => c && cell.classList.contains(c));
+  if (currentIndex !== -1) {
+    cell.classList.remove(acadColors[currentIndex]);
+  }
+  const nextIndex = (currentIndex + 1) % acadColors.length;
+  const nextColor = acadColors[nextIndex];
+  if (nextColor) {
+    cell.classList.add(nextColor);
+  }
+});
   </script>
 </body>
 </html>
