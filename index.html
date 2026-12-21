@@ -7,8 +7,9 @@
   <title>ثبت فعالیت روزانه | تقویم شمسی</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" /> 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -32,11 +33,10 @@
     }
 
     body, button, input, select, textarea {
-      font-family: "Vazirmatn", "Sahel", "Segoe UI", Tahoma, sans-serif;
+      font-family: "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif;
       font-style: normal;
-      -webkit-font-smoothing: antialiased;
+      font-weight: 400;
     }
-
     body {
       background-color: var(--bg);
       color: var(--text);
