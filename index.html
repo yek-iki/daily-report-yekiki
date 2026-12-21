@@ -13,6 +13,33 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  /* کانتینر اصلی تقویم تحصیلی */
+.academic-calendar,
+.academic-box,
+.academic-card {
+  width: fit-content !important;   /* عرض را فقط به اندازه محتوا می‌گیرد */
+  max-width: 320px !important;     /* حداکثر عرض افقی (برای کمتر یا بیشتر کردن این عدد را عوض کن) */
+  margin: 6px auto !important;     /* قرار گرفتن باکس در وسط صفحه */
+  padding: 6px 14px !important;    /* فاصله داخلی جمع‌وجور */
+  text-align: center !important;
+  min-height: auto !important;
+}
+
+/* ردیف‌ها و مشخصات داخل تقویم تحصیلی */
+.academic-calendar .row,
+.academic-item,
+.academic-row {
+  display: flex;
+  flex-direction: column;          /* تاریخ و مشخصات زیر هم */
+  align-items: center;             /* وسط‌چین افقی */
+  justify-content: center;         /* وسط‌چین عمودی */
+  text-align: center;
+  padding: 3px 6px !important;
+  gap: 2px;
+  line-height: 1.3;
+  font-size: 0.85rem;
+}
+
   <style>
     :root {
       --primary: #65a30d;
