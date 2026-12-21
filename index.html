@@ -974,7 +974,7 @@
     }
 
     function getOpportunityPlaceholder(hour) {
-      if (hour === "night_23_5") return "فرصت آخر این روز صرف چه شد؟";
+      if (hour === "night_23_5") return "به جای خواب یا در کنارش چه کردی؟";
       const remaining = END_HOUR - hour;
       return `فرصت ${toPersianDigits(remaining)}م این روز صرف چه شد؟`;
     }
@@ -1139,7 +1139,7 @@
       const nightData = entryMap["night_23_5"] || { text: "", color: "", tags: [] };
       if (nightData.text && nightData.text.trim()) filledCount++;
       container.appendChild(
-        buildHourCard(dateKey, "night_23_5", "ساعت ۲۳ تا ۵ بامداد (فرصت آخر)", true, nightData)
+        buildHourCard(dateKey, "night_23_5", "ساعت ۲۳ تا ۵ بامداد", true, nightData)
       );
 
       // ساعت‌های ۵ تا ۲۳
