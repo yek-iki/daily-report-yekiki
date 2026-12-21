@@ -11,7 +11,13 @@
   "icons": [
     {
       "src": "icon/logo4.webp",
-      "sizes": "any",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "icon/logo4.webp",
+      "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any maskable"
     }
