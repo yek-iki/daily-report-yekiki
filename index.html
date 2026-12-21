@@ -1283,6 +1283,11 @@ const dateSpan = document.createElement("span");
           dateSpan.style.userSelect = "none";
           dateSpan.title = "برای تغییر رنگ کلیک کنید";
 
+          let currentColor = saved.color || "";
+          const persistAcad = async () => {
+            await saveMetaEntry(dateKey, "acad", { text: noteTa.value, color: currentColor });
+          };
+
           // چرخه رنگ‌ها: سفید، قرمز، زرد، سبز
           const colorPalette = ["", "#fee2e2", "#fef9c3", "#dcfce7"];
 
@@ -1304,11 +1309,6 @@ const dateSpan = document.createElement("span");
           noteTa.className = "acad-day-note";
           noteTa.placeholder = inTerm ? "رویداد" : "";
           noteTa.value = saved.text || "";
-
-          let currentColor = saved.color || "";
-          const persistAcad = async () => {
-            await saveMetaEntry(dateKey, "acad", { text: noteTa.value, color: currentColor });
-          };
 
           colorBtn.addEventListener("click", () => {
             const idx = ACAD_COLORS.indexOf(currentColor);
