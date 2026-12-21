@@ -1237,7 +1237,7 @@ async function renderAcademicCalendar() {
         if (e.hour === "meta_acad") acadMap[e.dateKey] = e.data || { text: "", color: "" };
       });
 
-      const todayKey = formatDateKey(new Date());
+    const todayKey = formatDateKey(new Date());
       const colorPalette = ["", "#fee2e2", "#fef9c3", "#dcfce7"]; // سفید، قرمز، زرد، سبز
       let cursor = new Date(gridStart.getTime());
       let weekNum = 1;
@@ -1318,55 +1318,6 @@ async function renderAcademicCalendar() {
           td.appendChild(topDiv);
           td.appendChild(noteTa);
           tr.appendChild(td);
-        });
-
-        tbody.appendChild(tr);
-        weekNum++;
-      }
-    
-    // ---------- ۳. تقویم تحصیلی (۱۴ شهریور تا ۱۸ دی | امتحانات: ۲۸ آذر تا ۱۸ دی) ----------
-    const ACAD_COLORS = ["", "#dcfce7", "#dbeafe", "#fef3c7", "#fce7f3", "#ede9fe", "#fee2e2"];
-
-
-      const todayKey = formatDateKey(new Date());
-      let cursor = new Date(gridStart.getTime());
-      let weekNum = 1;
-
-      while (cursor <= realEndDate) {
-        const tr = document.createElement("tr");
-        let weekHasExam = false;
-        const weekCells = [];
-
-        for (let d = 0; d < 7; d++) {
-          const cellDate = new Date(cursor.getTime());
-          const dateKey = formatDateKey(cellDate);
-          const jInfo = getJalaliInfo(cellDate);
-          const inTerm = cellDate >= startDate && cellDate <= realEndDate;
-          const isExam = cellDate >= examStartDate && cellDate <= realEndDate;
-          if (isExam) weekHasExam = true;
-
-          weekCells.push({ cellDate, dateKey, jInfo, inTerm, isExam });
-          cursor.setDate(cursor.getDate() + 1);
-        }
-
-        if (weekHasExam) tr.classList.add("acad-week-exam");
-
-        const weekTd = document.createElement("td");
-        weekTd.className = "acad-week-cell";
-        weekTd.innerHTML = `هفته ${toPersianDigits(weekNum)}` + (weekHasExam ? `<div class="exam-badge">امتحانات</div>` : "");
-        tr.appendChild(weekTd);
-
-        weekCells.forEach(({ dateKey, jInfo, inTerm, isExam }) => {
-          const isPast = inTerm && dateKey < todayKey;
-          const td = document.createElement("td");
-          td.className = "acad-day-cell" +
-            (!inTerm ? " out-of-term" : "") +
-            (isPast ? " is-past" : "") +
-            (isExam ? " is-exam-day" : "") +
-            (dateKey === todayKey ? " is-today" : "");
-
-          const saved = acadMap[dateKey] || { text: "", color: "" };
-          if (saved.color) td.style.backgroundColor = saved.color;
         });
 
         tbody.appendChild(tr);
