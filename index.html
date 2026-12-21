@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" /> 
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -32,7 +32,9 @@
     }
 
     body, button, input, select, textarea {
-      font-family: "Sahel", "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      font-family: "Vazirmatn", "Sahel", "Segoe UI", Tahoma, sans-serif;
+      font-style: normal;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
@@ -479,6 +481,12 @@
       opacity: 0.5;
     }
 
+    .acad-day-cell.is-past {
+      background-image:
+        linear-gradient(to top right, transparent calc(50% - 1px), rgba(220, 38, 38, 0.35) calc(50% - 1px), rgba(220, 38, 38, 0.35) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(to bottom right, transparent calc(50% - 1px), rgba(220, 38, 38, 0.35) calc(50% - 1px), rgba(220, 38, 38, 0.35) calc(50% + 1px), transparent calc(50% + 1px));
+    }
+
     .acad-day-cell.is-exam-day {
       border: 1.5px solid #ef4444;
     }
@@ -502,11 +510,11 @@
     }
 
     .acad-color-btn {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       border: 1px solid #64748b;
-      background: #fff;
+      background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -763,7 +771,6 @@
       return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
     }
 
-    // مناسبت‌های ثابت شمسی
     const FIXED_SOLAR_OCCASIONS = {
       "01-01": { list: ["جشن نوروز / جشن سال نو"], holiday: true },
       "01-02": { list: ["عید نوروز"], holiday: true },
@@ -790,7 +797,6 @@
       "12-29": { list: ["روز ملی شدن صنعت نفت ایران"], holiday: true }
     };
 
-    // مناسبت‌های قمری (پویا همراه با تبدیل به هجری قمری)
     const FIXED_LUNAR_OCCASIONS = {
       "01-01": { list: ["آغاز سال هجری قمری"], holiday: false },
       "01-09": { list: ["تاسوعای حسینی"], holiday: true },
@@ -1123,16 +1129,13 @@
       tbody.innerHTML = "";
 
       const nowInfo = getJalaliInfo(new Date());
-      // اگر در نیمه دوم سال (شهریور تا اسفند) هستیم سال ترم = سال جاری، وگرنه سال قبل
       const termStartYear = nowInfo.jm >= 6 ? nowInfo.jy : nowInfo.jy - 1;
       const startDate = jalaliToGregorian(termStartYear, 6, 14);      // ۱۴ شهریور
       const examStartDate = jalaliToGregorian(termStartYear, 9, 28);  // ۲۸ آذر
-      const endDate = jalaliToGregorian(termStartYear + 1, 10, 18);   // ۱۸ دی (بازه بعدی: سال میلادی درست از جلالی)
       const realEndDate = jalaliToGregorian(termStartYear, 10, 18);   // ۱۸ دی همان سال شمسی
 
-      // یافتن شنبه هفته شروع (در JS: شنبه=6، یکشنبه=0، ...)
       const gridStart = new Date(startDate.getTime());
-      const startDow = gridStart.getDay(); // 0=Sun..6=Sat
+      const startDow = gridStart.getDay();
       const daysSinceSaturday = (startDow + 1) % 7;
       gridStart.setDate(gridStart.getDate() - daysSinceSaturday);
 
@@ -1171,9 +1174,11 @@
         tr.appendChild(weekTd);
 
         weekCells.forEach(({ dateKey, jInfo, inTerm, isExam }) => {
+          const isPast = inTerm && dateKey < todayKey;
           const td = document.createElement("td");
           td.className = "acad-day-cell" +
             (!inTerm ? " out-of-term" : "") +
+            (isPast ? " is-past" : "") +
             (isExam ? " is-exam-day" : "") +
             (dateKey === todayKey ? " is-today" : "");
 
@@ -1191,11 +1196,13 @@
           colorBtn.type = "button";
           colorBtn.className = "acad-color-btn";
           colorBtn.title = "تغییر رنگ این روز";
-          colorBtn.style.backgroundColor = saved.color || "#ffffff";
+          if (saved.color) {
+            colorBtn.style.background = saved.color;
+          }
 
           const noteTa = document.createElement("textarea");
           noteTa.className = "acad-day-note";
-          noteTa.placeholder = inTerm ? "..." : "";
+          noteTa.placeholder = inTerm ? "رویداد" : "";
           noteTa.value = saved.text || "";
 
           let currentColor = saved.color || "";
@@ -1207,7 +1214,7 @@
             const idx = ACAD_COLORS.indexOf(currentColor);
             currentColor = ACAD_COLORS[(idx + 1) % ACAD_COLORS.length];
             td.style.backgroundColor = currentColor || "";
-            colorBtn.style.backgroundColor = currentColor || "#ffffff";
+            colorBtn.style.background = currentColor || "";
             persistAcad();
           });
 
@@ -1569,7 +1576,6 @@
         syncWithGoogleDrive(true);
       }
 
-      // تنظیم ±۱ روز قمری
       document.getElementById("hijriOffsetBtn").addEventListener("click", () => {
         const next = hijriOffsetDays === 0 ? -1 : hijriOffsetDays === -1 ? 1 : 0;
         hijriOffsetDays = next;
@@ -1577,13 +1583,11 @@
         renderDay();
       });
 
-      // باز کردن تقویم تحصیلی
       document.getElementById("openAcademicBtn").addEventListener("click", async () => {
         await renderAcademicCalendar();
         document.getElementById("academicModal").classList.remove("hidden");
       });
 
-      // افزودن آیتم به لیست تودو
       const addTodo = async () => {
         const input = document.getElementById("todoInput");
         const val = input.value.trim();
@@ -1600,7 +1604,6 @@
         if (e.key === "Enter") { e.preventDefault(); addTodo(); }
       });
 
-      // ذخیره ساعت بیداری
       let wakeTimer;
       const persistWake = () => {
         clearTimeout(wakeTimer);
@@ -1616,7 +1619,6 @@
       document.getElementById("wakeTimeInput").addEventListener("input", persistWake);
       document.getElementById("wakeNoteInput").addEventListener("input", persistWake);
 
-      // ذخیره ساعت خواب
       let sleepTimer;
       const persistSleep = () => {
         clearTimeout(sleepTimer);
@@ -1632,7 +1634,6 @@
       document.getElementById("sleepTimeInput").addEventListener("input", persistSleep);
       document.getElementById("sleepNoteInput").addEventListener("input", persistSleep);
 
-      // ذخیره نظر کلی درباره روز
       let reviewTimer;
       document.getElementById("dayReviewInput").addEventListener("input", () => {
         clearTimeout(reviewTimer);
