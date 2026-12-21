@@ -553,32 +553,59 @@
       .jalali-date { font-size: 1.05rem; }
       .quick-tools, .tools-actions { justify-content: center; }
     }
-      /* کانتینر اصلی تقویم تحصیلی */
-.academic-calendar,
-.academic-box,
-.academic-card {
-  width: fit-content !important;   /* عرض را فقط به اندازه محتوا می‌گیرد */
-  max-width: 320px !important;     /* حداکثر عرض افقی (برای کمتر یا بیشتر کردن این عدد را عوض کن) */
-  margin: 6px auto !important;     /* قرار گرفتن باکس در وسط صفحه */
-  padding: 6px 14px !important;    /* فاصله داخلی جمع‌وجور */
-  text-align: center !important;
-  min-height: auto !important;
-}
+/* تقویم تحصیلی */
+  .acad-scroll {
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;      /* وسط‌چین شدن کل جدول در صفحه */
+  }
 
-/* ردیف‌ها و مشخصات داخل تقویم تحصیلی */
-.academic-calendar .row,
-.academic-item,
-.academic-row {
-  display: flex;
-  flex-direction: column;          /* تاریخ و مشخصات زیر هم */
-  align-items: center;             /* وسط‌چین افقی */
-  justify-content: center;         /* وسط‌چین عمودی */
-  text-align: center;
-  padding: 3px 6px !important;
-  gap: 2px;
-  line-height: 1.3;
-  font-size: 0.85rem;
-}
+  .acad-table {
+    width: fit-content;           /* عرض فقط به اندازه محتوا (افقی کمتر) */
+    min-width: auto;              /* حذف محدودیت قبلی 720px تا باریک‌تر شود */
+    margin: 0 auto;               /* وسط‌چین */
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+
+  .acad-table th, .acad-table td {
+    border: 1px solid var(--border);
+    padding: 4px 6px;
+    text-align: center;           /* وسط‌چین شدن تاریخ و مشخصات */
+    vertical-align: middle;       /* وسط‌چین عمودی */
+  }
+
+  .acad-table th {
+    background: #ecfccb;
+    color: var(--primary-dark);
+    font-weight: 700;
+    text-align: center;
+    padding: 6px 6px;
+  }
+
+  .acad-week-cell {
+    width: 68px;                  /* کمی باریک‌تر از 78px قبلی */
+    background: #f8faf3;
+    text-align: center;
+    vertical-align: middle !important;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+
+  .acad-week-exam .acad-week-cell {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .exam-badge {
+    display: inline-block;
+    margin-top: 3px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 1px 5px;
+    border-radius: 6px;
+  }
   </style>
 </head>
 <body>
