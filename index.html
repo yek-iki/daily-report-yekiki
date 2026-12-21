@@ -1353,7 +1353,7 @@
     function getOpportunityPlaceholder(hour) {
       if (hour === "night_23_5") return "به جای خواب یا در کنارش چه کردی؟";
       const remaining = END_HOUR - hour;
-      return `فرصت ${toPersianDigits(remaining)}م این روز صرف چه شد؟`;
+      return `${toPersianDigits(remaining)}فرصت مانده...`;
     }
 
     function buildHourCard(dateKey, hourKey, labelText, isSpecial, data) {
