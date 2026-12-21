@@ -654,7 +654,7 @@
             <button id="openBackupModalBtn" type="button">پشتیبان‌گیری</button>
           </div>
         </div>
-        <button id="googleSyncBtn" class="btn btn-accent" type="button">ورود با گوگل (سینک)</button>
+        <button id="googleSyncBtn" class="btn btn-accent" type="button">ورود با گوگل (همگام سازی)</button>
       </div>
     </div>
   </header>
@@ -800,7 +800,7 @@
         <button class="close-modal" data-close="backupModal">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="help-text">اطلاعات شما به‌صورت آفلاین روی همین دستگاه ذخیره می‌شوند. می‌توانید علاوه بر سینک با گوگل درایو، نسخه پشتیبان دستی (JSON) هم تهیه کنید.</p>
+        <p class="help-text">اطلاعات شما به‌صورت آفلاین روی همین دستگاه ذخیره می‌شوند. می‌توانید علاوه بر همگام سازی با گوگل درایو، نسخه پشتیبان دستی (JSON) هم تهیه کنید.</p>
         <button id="downloadBackupBtn" class="btn btn-primary full-width" type="button">دانلود نسخه پشتیبان</button>
         <hr class="divider" />
         <label for="restoreFileInput" class="btn btn-secondary full-width file-label">
@@ -1074,7 +1074,7 @@
       tokenExpiresAt = Date.now() + (expiresInSeconds - 60) * 1000;
       localStorage.setItem("gdrive_token", googleAccessToken);
       localStorage.setItem("gdrive_token_exp", String(tokenExpiresAt));
-      document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
+      document.getElementById("googleSyncBtn").textContent = "همگام با گوگل ✓";
     }
 
     function initGoogleAuth() {
@@ -1199,7 +1199,7 @@
         showSaveStatus("با گوگل درایو همگام‌سازی شد ✓");
       } catch (err) {
         console.warn("Google Drive sync error:", err);
-        showSaveStatus("خطا در سینک ابری؛ اطلاعات روی دستگاه ذخیره شده‌اند.");
+        showSaveStatus("خطا در همگام سازی ابری؛ اطلاعات روی دستگاه ذخیره شده‌اند.");
       }
     }
 
@@ -1387,7 +1387,7 @@
           currentTodos[idx].done = cb.checked;
           renderTodoList(dateKey);
           await saveMetaEntry(dateKey, "todos", currentTodos);
-          showSaveStatus(isTokenValid() ? "تغییرات ذخیره شد (در حال سینک...)" : "ذخیره شد.");
+          showSaveStatus(isTokenValid() ? "تغییرات ذخیره شد (در حال همگام سازی...)" : "ذخیره شد.");
         });
 
         const textSpan = document.createElement("span");
@@ -1402,7 +1402,7 @@
           currentTodos.splice(idx, 1);
           renderTodoList(dateKey);
           await saveMetaEntry(dateKey, "todos", currentTodos);
-          showSaveStatus(isTokenValid() ? "حذف شد (در حال سینک...)" : "ذخیره شد.");
+          showSaveStatus(isTokenValid() ? "حذف شد (در حال همگام سازی...)" : "ذخیره شد.");
         });
 
         item.appendChild(cb);
@@ -1464,7 +1464,7 @@
       const persist = async () => {
         showSaveStatus("در حال ذخیره...");
         await saveHourEntry(dateKey, hourKey, textarea.value, currentColor, currentTags);
-        showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+        showSaveStatus(isTokenValid() ? "ذخیره شد (در حال همگام سازی با گوگل...)" : "ذخیره شد.");
         await updateFilledCount();
       };
 
@@ -1784,7 +1784,7 @@
       renderDay();
 
       if (isTokenValid()) {
-        document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
+        document.getElementById("googleSyncBtn").textContent = "همگام با گوگل ✓";
         syncWithGoogleDrive(true);
       }
 
@@ -1824,7 +1824,7 @@
         input.value = "";
         renderTodoList(dateKey);
         await saveMetaEntry(dateKey, "todos", currentTodos);
-        showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+        showSaveStatus(isTokenValid() ? "ذخیره شد (در حال همگام سازی با گوگل...)" : "ذخیره شد.");
       };
       document.getElementById("addTodoBtn").addEventListener("click", addTodo);
       document.getElementById("todoInput").addEventListener("keydown", (e) => {
@@ -1840,7 +1840,7 @@
             time: document.getElementById("wakeTimeInput").value,
             note: document.getElementById("wakeNoteInput").value
           });
-          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال همگام سازی با گوگل...)" : "ذخیره شد.");
         }, 300);
       };
       document.getElementById("wakeTimeInput").addEventListener("input", persistWake);
@@ -1855,7 +1855,7 @@
             time: document.getElementById("sleepTimeInput").value,
             note: document.getElementById("sleepNoteInput").value
           });
-          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال همگام سازی با گوگل...)" : "ذخیره شد.");
         }, 300);
       };
       document.getElementById("sleepTimeInput").addEventListener("input", persistSleep);
@@ -1867,7 +1867,7 @@
         reviewTimer = setTimeout(async () => {
           const dateKey = formatDateKey(currentDate);
           await saveMetaEntry(dateKey, "review", document.getElementById("dayReviewInput").value);
-          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال همگام سازی با گوگل...)" : "ذخیره شد.");
         }, 350);
       });
 
