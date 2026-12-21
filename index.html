@@ -155,12 +155,117 @@
 
     .hours-list { display: flex; flex-direction: column; gap: 10px; }
 
-    .hour-card {
+    .hour-card, .section-card {
       background: var(--card);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 10px 12px;
+      padding: 12px;
       border: 1px solid var(--border);
+    }
+
+    .section-card {
+      margin-bottom: 12px;
+    }
+
+    .section-card-sleep {
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .time-input-row input[type="time"] {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #f8faf3;
+      outline: none;
+    }
+
+    .time-input-row input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .todo-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .todo-add-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #f8faf3;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .todo-item span {
+      flex: 1;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .todo-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    .todo-del-btn {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 4px;
     }
 
     .hour-card-header {
@@ -179,6 +284,11 @@
       background: #ecfccb;
       padding: 3px 10px;
       border-radius: 8px;
+    }
+
+    .hour-label-special {
+      background: #fef3c7;
+      color: #92400e;
     }
 
     .color-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -205,9 +315,16 @@
       color: var(--muted);
     }
 
+    .activity-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
     .activity-input {
+      flex: 1;
       width: 100%;
-      min-height: 54px;
+      min-height: 58px;
       resize: vertical;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -218,6 +335,46 @@
     }
 
     .activity-input:focus { border-color: var(--primary); }
+
+    .hashtags-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-content: flex-start;
+      max-width: 240px;
+      padding: 2px;
+    }
+
+    .tag-chip {
+      border: 1px solid var(--border);
+      background: #f8faf3;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tag-chip.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .review-input {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      outline: none;
+    }
+
+    .review-input:focus { border-color: var(--primary); }
 
     .btn {
       border: none;
@@ -285,6 +442,11 @@
 
     .app-footer a { color: var(--primary-dark); text-decoration: none; font-weight: 700; }
 
+    @media (max-width: 640px) {
+      .activity-row { flex-direction: column; }
+      .hashtags-bar { max-width: 100%; }
+    }
+
     @media (max-width: 520px) {
       .jalali-date { font-size: 1.05rem; }
       .quick-tools, .tools-actions { justify-content: center; }
@@ -335,7 +497,42 @@
       <span id="filledCount">۰ ساعت ثبت‌شده</span>
     </section>
 
+    <!-- لیست کارهای روز (To-Do) قبل از ساعت بیداری -->
+    <section class="section-card" aria-label="لیست کارهای امروز">
+      <div class="section-title">لیست کارهای روز (To-Do)</div>
+      <div class="todo-add-row">
+        <input type="text" id="todoInput" placeholder="کار جدید را بنویسید و Enter بزنید..." />
+        <button type="button" id="addTodoBtn" class="btn btn-primary">افزودن</button>
+      </div>
+      <div id="todoList" class="todo-list"></div>
+    </section>
+
+    <!-- کادر ساعت بیداری -->
+    <section class="section-card" aria-label="ساعت بیداری">
+      <div class="section-title">ساعت بیداری</div>
+      <div class="time-input-row">
+        <input type="time" id="wakeTimeInput" />
+        <input type="text" id="wakeNoteInput" placeholder="توضیح اختیاری درباره بیداری..." />
+      </div>
+    </section>
+
+    <!-- جدول ساعات روز -->
     <section id="hoursContainer" class="hours-list" aria-label="جدول ساعات روز"></section>
+
+    <!-- کادر ساعت خواب -->
+    <section class="section-card section-card-sleep" aria-label="ساعت خواب">
+      <div class="section-title">ساعت خواب</div>
+      <div class="time-input-row">
+        <input type="time" id="sleepTimeInput" />
+        <input type="text" id="sleepNoteInput" placeholder="توضیح اختیاری درباره خواب..." />
+      </div>
+    </section>
+
+    <!-- نظر کلی در مورد این روز -->
+    <section class="section-card" aria-label="نظر کلی در مورد این روز">
+      <div class="section-title">نظر کلی در مورد این روز</div>
+      <textarea id="dayReviewInput" class="review-input" placeholder="جمع‌بندی و نظر کلی خودتان درباره این روز را بنویسید..."></textarea>
+    </section>
   </main>
 
   <footer class="app-footer">
@@ -496,17 +693,32 @@
       });
     }
 
-    async function saveHourEntry(dateKey, hour, text, color) {
+    async function saveHourEntry(dateKey, hour, text, color, tags = []) {
       const db = await openDatabase();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_ACTIVITIES, "readwrite");
         const store = tx.objectStore(STORE_ACTIVITIES);
         const id = `${dateKey}_${hour}`;
-        if (!text.trim() && !color) {
+        if (!text.trim() && !color && (!tags || tags.length === 0)) {
           store.delete(id);
         } else {
-          store.put({ id, dateKey, hour, text, color: color || "", updatedAt: Date.now() });
+          store.put({ id, dateKey, hour, text, color: color || "", tags: tags || [], updatedAt: Date.now() });
         }
+        tx.oncomplete = () => {
+          scheduleDriveSync();
+          resolve(true);
+        };
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function saveMetaEntry(dateKey, metaKey, data) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ACTIVITIES, "readwrite");
+        const store = tx.objectStore(STORE_ACTIVITIES);
+        const id = `${dateKey}_meta_${metaKey}`;
+        store.put({ id, dateKey, hour: `meta_${metaKey}`, data, updatedAt: Date.now() });
         tx.oncomplete = () => {
           scheduleDriveSync();
           resolve(true);
@@ -548,7 +760,7 @@
     }
 
     // ---------- ۲.۵ سینک خودکار با Google Drive (appDataFolder) ----------
-    const GOOGLE_CLIENT_ID = "558791483489-v7m365cld1em6n5kmppqg2uqe860vvam.apps.googleusercontent.com";
+    const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
     const DRIVE_FILE_NAME = "daily-tracker-data.json";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";
 
@@ -702,12 +914,14 @@
       cloudSyncTimer = setTimeout(() => syncWithGoogleDrive(false), 1500);
     }
 
-    // ---------- ۳. رابط کاربری و ساعت‌ها ----------
+    // ---------- ۳. رابط کاربری، ساعت‌ها، هشتگ‌ها و تودو ----------
     const START_HOUR = 5;
     const END_HOUR = 23;
     const PRESET_COLORS = ["#dcfce7", "#dbeafe", "#fef3c7", "#fce7f3", "#ede9fe", "#fee2e2", "#e0f2fe"];
+    const HASHTAGS = ["فعالیت تخصصی", "تفریح", "معنویت", "کار شخصی", "خوراک"];
     let currentDate = new Date();
     let deferredInstallPrompt = null;
+    let currentTodos = [];
 
     function getContrastTextColor(hex) {
       if (!hex || !hex.startsWith("#")) return "#0f172a";
@@ -718,6 +932,160 @@
     function showSaveStatus(message) {
       const el = document.getElementById("saveStatus");
       if (el) el.textContent = message;
+    }
+
+    function renderTodoList(dateKey) {
+      const listEl = document.getElementById("todoList");
+      listEl.innerHTML = "";
+      currentTodos.forEach((todo, idx) => {
+        const item = document.createElement("div");
+        item.className = "todo-item" + (todo.done ? " done" : "");
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!todo.done;
+        cb.addEventListener("change", async () => {
+          currentTodos[idx].done = cb.checked;
+          renderTodoList(dateKey);
+          await saveMetaEntry(dateKey, "todos", currentTodos);
+          showSaveStatus(isTokenValid() ? "تغییرات ذخیره شد (در حال سینک...)" : "ذخیره شد.");
+        });
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = todo.text;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "todo-del-btn";
+        delBtn.title = "حذف مورد";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", async () => {
+          currentTodos.splice(idx, 1);
+          renderTodoList(dateKey);
+          await saveMetaEntry(dateKey, "todos", currentTodos);
+          showSaveStatus(isTokenValid() ? "حذف شد (در حال سینک...)" : "ذخیره شد.");
+        });
+
+        item.appendChild(cb);
+        item.appendChild(textSpan);
+        item.appendChild(delBtn);
+        listEl.appendChild(item);
+      });
+    }
+
+    function getOpportunityPlaceholder(hour) {
+      if (hour === "night_23_5") return "فرصت آخر این روز صرف چه شد؟";
+      const remaining = END_HOUR - hour;
+      return `فرصت ${toPersianDigits(remaining)}م این روز صرف چه شد؟`;
+    }
+
+    function buildHourCard(dateKey, hourKey, labelText, isSpecial, data) {
+      const card = document.createElement("div");
+      card.className = "hour-card";
+
+      const header = document.createElement("div");
+      header.className = "hour-card-header";
+
+      const label = document.createElement("span");
+      label.className = "hour-label" + (isSpecial ? " hour-label-special" : "");
+      label.textContent = labelText;
+
+      const colorControls = document.createElement("div");
+      colorControls.className = "color-controls";
+
+      const row = document.createElement("div");
+      row.className = "activity-row";
+
+      const textarea = document.createElement("textarea");
+      textarea.className = "activity-input";
+      textarea.placeholder = getOpportunityPlaceholder(hourKey);
+      textarea.value = data.text || "";
+
+      const hashtagsBar = document.createElement("div");
+      hashtagsBar.className = "hashtags-bar";
+
+      let currentColor = data.color || "";
+      let currentTags = Array.isArray(data.tags) ? [...data.tags] : [];
+
+      const applyColorStyle = (hex) => {
+        currentColor = hex;
+        textarea.style.backgroundColor = hex || "#ffffff";
+        textarea.style.color = hex ? getContrastTextColor(hex) : "#0f172a";
+        colorControls.querySelectorAll(".color-swatch").forEach((sw) => {
+          sw.classList.toggle("active", sw.dataset.color === hex);
+        });
+      };
+
+      const updateFilledCount = async () => {
+        const entries = await getEntriesByDate(dateKey);
+        const count = entries.filter((e) => !String(e.hour).startsWith("meta_") && e.text && e.text.trim()).length;
+        document.getElementById("filledCount").textContent = `${toPersianDigits(count)} ساعت ثبت‌شده`;
+      };
+
+      const persist = async () => {
+        showSaveStatus("در حال ذخیره...");
+        await saveHourEntry(dateKey, hourKey, textarea.value, currentColor, currentTags);
+        showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+        await updateFilledCount();
+      };
+
+      PRESET_COLORS.forEach((colorHex) => {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "color-swatch";
+        sw.style.backgroundColor = colorHex;
+        sw.dataset.color = colorHex;
+        sw.addEventListener("click", () => { applyColorStyle(colorHex); persist(); });
+        colorControls.appendChild(sw);
+      });
+
+      const customPicker = document.createElement("input");
+      customPicker.type = "color";
+      customPicker.className = "custom-color-input";
+      customPicker.value = currentColor || "#ffffff";
+      customPicker.addEventListener("input", () => { applyColorStyle(customPicker.value); persist(); });
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "clear-color-btn";
+      clearBtn.textContent = "حذف رنگ";
+      clearBtn.addEventListener("click", () => { applyColorStyle(""); persist(); });
+
+      colorControls.appendChild(customPicker);
+      colorControls.appendChild(clearBtn);
+
+      HASHTAGS.forEach((tag) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "tag-chip" + (currentTags.includes(tag) ? " active" : "");
+        chip.textContent = `#${tag.replace(/\s+/g, "_")}`;
+        chip.addEventListener("click", () => {
+          if (currentTags.includes(tag)) {
+            currentTags = currentTags.filter((t) => t !== tag);
+            chip.classList.remove("active");
+          } else {
+            currentTags.push(tag);
+            chip.classList.add("active");
+          }
+          persist();
+        });
+        hashtagsBar.appendChild(chip);
+      });
+
+      let debounceTimer;
+      textarea.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(persist, 300);
+      });
+
+      applyColorStyle(currentColor);
+      header.appendChild(label);
+      header.appendChild(colorControls);
+      row.appendChild(textarea);
+      row.appendChild(hashtagsBar);
+      card.appendChild(header);
+      card.appendChild(row);
+      return card;
     }
 
     async function renderDay() {
@@ -735,91 +1103,52 @@
         : "مناسبتی ثبت نشده است.";
 
       let entryMap = {};
+      let metaMap = {};
       try {
         const entries = await getEntriesByDate(dateKey);
-        entries.forEach((e) => (entryMap[e.hour] = e));
+        entries.forEach((e) => {
+          if (String(e.hour).startsWith("meta_")) {
+            metaMap[e.hour] = e.data;
+          } else {
+            entryMap[e.hour] = e;
+          }
+        });
       } catch (err) {
         showSaveStatus("خطا در دسترسی به حافظه مرورگر.");
       }
+
+      // بارگذاری تودو، ساعت بیداری، ساعت خواب و نظر کلی
+      currentTodos = Array.isArray(metaMap["meta_todos"]) ? metaMap["meta_todos"] : [];
+      renderTodoList(dateKey);
+
+      const wakeData = metaMap["meta_wake"] || { time: "", note: "" };
+      document.getElementById("wakeTimeInput").value = wakeData.time || "";
+      document.getElementById("wakeNoteInput").value = wakeData.note || "";
+
+      const sleepData = metaMap["meta_sleep"] || { time: "", note: "" };
+      document.getElementById("sleepTimeInput").value = sleepData.time || "";
+      document.getElementById("sleepNoteInput").value = sleepData.note || "";
+
+      document.getElementById("dayReviewInput").value = typeof metaMap["meta_review"] === "string" ? metaMap["meta_review"] : "";
 
       const container = document.getElementById("hoursContainer");
       container.innerHTML = "";
       let filledCount = 0;
 
+      // باکس ویژه ۲۳ تا ۵ بامداد (قبل از ساعت ۵)
+      const nightData = entryMap["night_23_5"] || { text: "", color: "", tags: [] };
+      if (nightData.text && nightData.text.trim()) filledCount++;
+      container.appendChild(
+        buildHourCard(dateKey, "night_23_5", "ساعت ۲۳ تا ۵ بامداد (فرصت آخر)", true, nightData)
+      );
+
+      // ساعت‌های ۵ تا ۲۳
       for (let h = START_HOUR; h < END_HOUR; h++) {
-        const data = entryMap[h] || { text: "", color: "" };
-        if (data.text.trim()) filledCount++;
-
-        const card = document.createElement("div");
-        card.className = "hour-card";
-        const header = document.createElement("div");
-        header.className = "hour-card-header";
-        const label = document.createElement("span");
-        label.className = "hour-label";
-        label.textContent = `ساعت ${toPersianDigits(h)} تا ${toPersianDigits(h + 1)}`;
-        const colorControls = document.createElement("div");
-        colorControls.className = "color-controls";
-
-        const textarea = document.createElement("textarea");
-        textarea.className = "activity-input";
-        textarea.placeholder = "فعالیت این ساعت را بنویسید...";
-        textarea.value = data.text;
-        let currentColor = data.color || "";
-
-        const applyColorStyle = (hex) => {
-          currentColor = hex;
-          textarea.style.backgroundColor = hex || "#ffffff";
-          textarea.style.color = hex ? getContrastTextColor(hex) : "#0f172a";
-          colorControls.querySelectorAll(".color-swatch").forEach((sw) => {
-            sw.classList.toggle("active", sw.dataset.color === hex);
-          });
-        };
-
-        const persist = async () => {
-          showSaveStatus("در حال ذخیره...");
-          await saveHourEntry(dateKey, h, textarea.value, currentColor);
-          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
-          const entries = await getEntriesByDate(dateKey);
-          document.getElementById("filledCount").textContent = `${toPersianDigits(entries.filter((e) => e.text.trim()).length)} ساعت ثبت‌شده`;
-        };
-
-        PRESET_COLORS.forEach((colorHex) => {
-          const sw = document.createElement("button");
-          sw.type = "button";
-          sw.className = "color-swatch";
-          sw.style.backgroundColor = colorHex;
-          sw.dataset.color = colorHex;
-          sw.addEventListener("click", () => { applyColorStyle(colorHex); persist(); });
-          colorControls.appendChild(sw);
-        });
-
-        const customPicker = document.createElement("input");
-        customPicker.type = "color";
-        customPicker.className = "custom-color-input";
-        customPicker.value = currentColor || "#ffffff";
-        customPicker.addEventListener("input", () => { applyColorStyle(customPicker.value); persist(); });
-
-        const clearBtn = document.createElement("button");
-        clearBtn.type = "button";
-        clearBtn.className = "clear-color-btn";
-        clearBtn.textContent = "حذف رنگ";
-        clearBtn.addEventListener("click", () => { applyColorStyle(""); persist(); });
-
-        colorControls.appendChild(customPicker);
-        colorControls.appendChild(clearBtn);
-
-        let debounceTimer;
-        textarea.addEventListener("input", () => {
-          clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(persist, 300);
-        });
-
-        applyColorStyle(currentColor);
-        header.appendChild(label);
-        header.appendChild(colorControls);
-        card.appendChild(header);
-        card.appendChild(textarea);
-        container.appendChild(card);
+        const data = entryMap[h] || { text: "", color: "", tags: [] };
+        if (data.text && data.text.trim()) filledCount++;
+        container.appendChild(
+          buildHourCard(dateKey, h, `ساعت ${toPersianDigits(h)} تا ${toPersianDigits(h + 1)}`, false, data)
+        );
       }
 
       document.getElementById("filledCount").textContent = `${toPersianDigits(filledCount)} ساعت ثبت‌شده`;
@@ -830,7 +1159,7 @@
         alert("کتابخانه اکسل بارگذاری نشده است.");
         return;
       }
-      const allEntries = await getAllEntries();
+      const allEntries = (await getAllEntries()).filter((e) => !String(e.hour).startsWith("meta_"));
       let filtered = allEntries;
       const todayKey = formatDateKey(currentDate);
       const currentInfo = getJalaliInfo(currentDate);
@@ -847,14 +1176,22 @@
         if (start && end) filtered = allEntries.filter((e) => e.dateKey >= start && e.dateKey <= end);
       }
 
-      filtered.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.hour - b.hour);
+      filtered.sort((a, b) => {
+        const dateCmp = a.dateKey.localeCompare(b.dateKey);
+        if (dateCmp !== 0) return dateCmp;
+        const ha = a.hour === "night_23_5" ? 0 : Number(a.hour);
+        const hb = b.hour === "night_23_5" ? 0 : Number(b.hour);
+        return ha - hb;
+      });
+
       const workbook = new ExcelJS.Workbook();
       const sheet = workbook.addWorksheet("گزارش فعالیت‌ها", { views: [{ rightToLeft: true }] });
       sheet.columns = [
         { header: "تاریخ شمسی", key: "date", width: 18 },
         { header: "روز هفته", key: "weekday", width: 14 },
-        { header: "مناسبت روز", key: "occasion", width: 28 },
-        { header: "ساعت", key: "hour", width: 14 },
+        { header: "مناسبت روز", key: "occasion", width: 26 },
+        { header: "ساعت", key: "hour", width: 18 },
+        { header: "هشتگ‌ها", key: "tags", width: 24 },
         { header: "فعالیت ثبت‌شده", key: "activity", width: 42 }
       ];
       sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
@@ -864,10 +1201,19 @@
       filtered.forEach((item) => {
         const [y, m, d] = item.dateKey.split("-").map(Number);
         const info = getJalaliInfo(new Date(y, m - 1, d));
+        const hourLabel = item.hour === "night_23_5"
+          ? "۲۳ تا ۵ بامداد"
+          : `${toPersianDigits(item.hour)} تا ${toPersianDigits(Number(item.hour) + 1)}`;
+        const tagsText = Array.isArray(item.tags) && item.tags.length
+          ? item.tags.map((t) => `#${t.replace(/\s+/g, "_")}`).join(" ")
+          : "-";
+
         const row = sheet.addRow({
-          date: info.fullText, weekday: info.weekday,
+          date: info.fullText,
+          weekday: info.weekday,
           occasion: info.occasions.join(" | ") || "-",
-          hour: `${toPersianDigits(item.hour)} تا ${toPersianDigits(item.hour + 1)}`,
+          hour: hourLabel,
+          tags: tagsText,
           activity: item.text
         });
         row.alignment = { horizontal: "right", vertical: "middle", wrapText: true };
@@ -909,6 +1255,66 @@
         document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
         syncWithGoogleDrive(true);
       }
+
+      // افزودن آیتم به لیست تودو
+      const addTodo = async () => {
+        const input = document.getElementById("todoInput");
+        const val = input.value.trim();
+        if (!val) return;
+        const dateKey = formatDateKey(currentDate);
+        currentTodos.push({ text: val, done: false });
+        input.value = "";
+        renderTodoList(dateKey);
+        await saveMetaEntry(dateKey, "todos", currentTodos);
+        showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+      };
+      document.getElementById("addTodoBtn").addEventListener("click", addTodo);
+      document.getElementById("todoInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); addTodo(); }
+      });
+
+      // ذخیره ساعت بیداری
+      let wakeTimer;
+      const persistWake = () => {
+        clearTimeout(wakeTimer);
+        wakeTimer = setTimeout(async () => {
+          const dateKey = formatDateKey(currentDate);
+          await saveMetaEntry(dateKey, "wake", {
+            time: document.getElementById("wakeTimeInput").value,
+            note: document.getElementById("wakeNoteInput").value
+          });
+          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+        }, 300);
+      };
+      document.getElementById("wakeTimeInput").addEventListener("input", persistWake);
+      document.getElementById("wakeNoteInput").addEventListener("input", persistWake);
+
+      // ذخیره ساعت خواب
+      let sleepTimer;
+      const persistSleep = () => {
+        clearTimeout(sleepTimer);
+        sleepTimer = setTimeout(async () => {
+          const dateKey = formatDateKey(currentDate);
+          await saveMetaEntry(dateKey, "sleep", {
+            time: document.getElementById("sleepTimeInput").value,
+            note: document.getElementById("sleepNoteInput").value
+          });
+          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+        }, 300);
+      };
+      document.getElementById("sleepTimeInput").addEventListener("input", persistSleep);
+      document.getElementById("sleepNoteInput").addEventListener("input", persistSleep);
+
+      // ذخیره نظر کلی درباره روز
+      let reviewTimer;
+      document.getElementById("dayReviewInput").addEventListener("input", () => {
+        clearTimeout(reviewTimer);
+        reviewTimer = setTimeout(async () => {
+          const dateKey = formatDateKey(currentDate);
+          await saveMetaEntry(dateKey, "review", document.getElementById("dayReviewInput").value);
+          showSaveStatus(isTokenValid() ? "ذخیره شد (در حال سینک با گوگل...)" : "ذخیره شد.");
+        }, 350);
+      });
 
       document.getElementById("jumpBtn").addEventListener("click", () => {
         currentDate = jalaliToGregorian(Number(yearSel.value), Number(monthSel.value), Number(daySel.value));
