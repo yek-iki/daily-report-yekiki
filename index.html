@@ -25,7 +25,7 @@
       --shadow: 0 2px 10px rgba(77, 124, 15, 0.08);
     }
 
-    - {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -60,10 +60,11 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .app-title { font-size: 1.15rem; font-weight: 700; }
-    .header-actions { display: flex; gap: 8px; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .date-navigator {
       display: flex;
@@ -87,7 +88,15 @@
 
     .current-date-box { text-align: center; flex: 1; }
     .jalali-date { font-size: 1.2rem; font-weight: 700; }
-    .weekday { font-size: 0.9rem; opacity: 0.95; }
+    .weekday-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      opacity: 0.95;
+      flex-wrap: wrap;
+    }
 
     .holiday-badge {
       display: inline-block;
@@ -102,11 +111,26 @@
 
     .occasions-box {
       margin-top: 10px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       background: rgba(0, 0, 0, 0.14);
       padding: 8px 12px;
       border-radius: 10px;
       text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hijri-offset-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      cursor: pointer;
     }
 
     .quick-tools {
@@ -163,14 +187,8 @@
       border: 1px solid var(--border);
     }
 
-    .section-card {
-      margin-bottom: 12px;
-    }
-
-    .section-card-sleep {
-      margin-top: 12px;
-      margin-bottom: 12px;
-    }
+    .section-card { margin-bottom: 12px; }
+    .section-card-sleep { margin-top: 12px; margin-bottom: 12px; }
 
     .section-title {
       font-size: 0.95rem;
@@ -209,12 +227,7 @@
       outline: none;
     }
 
-    .todo-add-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
+    .todo-add-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .todo-add-row input {
       flex: 1;
       border: 1px solid var(--border);
@@ -224,12 +237,7 @@
       outline: none;
     }
 
-    .todo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .todo-list { display: flex; flex-direction: column; gap: 6px; }
     .todo-item {
       display: flex;
       align-items: center;
@@ -247,18 +255,8 @@
       cursor: pointer;
     }
 
-    .todo-item span {
-      flex: 1;
-      font-size: 0.9rem;
-      word-break: break-word;
-    }
-
-    .todo-item.done span {
-      text-decoration: line-through;
-      color: var(--muted);
-      opacity: 0.75;
-    }
-
+    .todo-item span { flex: 1; font-size: 0.9rem; word-break: break-word; }
+    .todo-item.done span { text-decoration: line-through; color: var(--muted); opacity: 0.75; }
     .todo-del-btn {
       background: none;
       border: none;
@@ -286,11 +284,7 @@
       border-radius: 8px;
     }
 
-    .hour-label-special {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
+    .hour-label-special { background: #fef3c7; color: #92400e; }
     .color-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .color-swatch {
@@ -315,12 +309,7 @@
       color: var(--muted);
     }
 
-    .activity-row {
-      display: flex;
-      gap: 10px;
-      align-items: stretch;
-    }
-
+    .activity-row { display: flex; gap: 10px; align-items: stretch; }
     .activity-input {
       flex: 1;
       width: 100%;
@@ -335,15 +324,7 @@
     }
 
     .activity-input:focus { border-color: var(--primary); }
-
-    .hashtags-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-content: flex-start;
-      max-width: 240px;
-      padding: 2px;
-    }
+    .hashtags-bar { display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; max-width: 240px; padding: 2px; }
 
     .tag-chip {
       border: 1px solid var(--border);
@@ -399,7 +380,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 50;
     }
 
@@ -410,6 +391,13 @@
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-content-wide {
+      max-width: 960px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
     }
 
     .modal-header {
@@ -423,13 +411,117 @@
 
     .modal-header h2 { font-size: 1rem; }
     .close-modal { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted); }
-    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
     .modal-footer { padding: 12px 16px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); }
     .radio-option { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; }
     .range-inputs { display: flex; flex-direction: column; gap: 8px; padding-right: 22px; font-size: 0.85rem; }
-    .help-text { font-size: 0.85rem; color: var(--muted); }
+    .help-text { font-size: 0.83rem; color: var(--muted); }
     .divider { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
     .file-label { cursor: pointer; }
+
+    /* تقویم تحصیلی */
+    .acad-scroll { overflow-x: auto; }
+    .acad-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.78rem;
+    }
+
+    .acad-table th, .acad-table td {
+      border: 1px solid var(--border);
+      padding: 4px;
+      vertical-align: top;
+    }
+
+    .acad-table th {
+      background: #ecfccb;
+      color: var(--primary-dark);
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .acad-week-cell {
+      width: 78px;
+      background: #f8faf3;
+      text-align: center;
+      vertical-align: middle !important;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .acad-week-exam .acad-week-cell {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .exam-badge {
+      display: inline-block;
+      margin-top: 3px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    .acad-day-cell {
+      min-width: 90px;
+      height: 66px;
+      background: #fff;
+      position: relative;
+      transition: background-color 0.15s ease;
+    }
+
+    .acad-day-cell.out-of-term {
+      background: #f3f4f6;
+      opacity: 0.5;
+    }
+
+    .acad-day-cell.is-exam-day {
+      border: 1.5px solid #ef4444;
+    }
+
+    .acad-day-cell.is-today {
+      box-shadow: inset 0 0 0 2px #4d7c0f;
+    }
+
+    .acad-day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+      gap: 2px;
+    }
+
+    .acad-day-date {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .acad-color-btn {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #64748b;
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .acad-day-note {
+      width: 100%;
+      height: 40px;
+      border: none;
+      background: transparent;
+      resize: none;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: inherit;
+      outline: none;
+    }
 
     .app-footer {
       text-align: center;
@@ -458,8 +550,9 @@
     <div class="header-top">
       <h1 class="app-title">دفتر ثبت فعالیت روزانه</h1>
       <div class="header-actions">
-        <button id="installBtn" class="btn btn-accent hidden" title="نصب برنامه">نصب برنامه</button>
-        <button id="todayBtn" class="btn btn-outline">امروز</button>
+        <button id="openAcademicBtn" class="btn btn-secondary" type="button">تقویم تحصیلی</button>
+        <button id="todayBtn" class="btn btn-outline" type="button">امروز</button>
+        <button id="installBtn" class="btn btn-accent hidden" title="نصب برنامه" type="button">نصب برنامه</button>
       </div>
     </div>
 
@@ -467,13 +560,19 @@
       <button id="prevDayBtn" class="nav-btn" aria-label="روز قبل">« روز قبل</button>
       <div class="current-date-box">
         <div id="jalaliDateDisplay" class="jalali-date">...</div>
-        <div id="weekdayDisplay" class="weekday">...</div>
+        <div class="weekday-row">
+          <span id="weekdayDisplay">...</span>
+          <span id="hijriDateDisplay"></span>
+        </div>
         <div id="holidayBadge" class="holiday-badge hidden">تعطیل رسمی</div>
       </div>
       <button id="nextDayBtn" class="nav-btn" aria-label="روز بعد">روز بعد »</button>
     </div>
 
-    <div class="occasions-box" id="occasionsDisplay">در حال بارگذاری مناسبت‌ها...</div>
+    <div class="occasions-box">
+      <span id="occasionsDisplay">در حال بارگذاری مناسبت‌ها...</span>
+      <button id="hijriOffsetBtn" class="hijri-offset-btn" type="button" title="هماهنگ‌سازی روز قمری با اعلام رسمی ماه">تنظیم روز قمری</button>
+    </div>
 
     <div class="quick-tools">
       <div class="date-picker-group">
@@ -540,6 +639,39 @@
     <a href="https://eitaa.com/yekiki" target="_blank" rel="noopener noreferrer">eitaa.com/yekiki</a>
   </footer>
 
+  <!-- مدال تقویم تحصیلی -->
+  <div id="academicModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content modal-content-wide">
+      <div class="modal-header">
+        <h2>تقویم تحصیلی (۱۴ شهریور تا ۱۸ دی | امتحانات: ۲۸ آذر تا ۱۸ دی)</h2>
+        <button class="close-modal" data-close="academicModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="help-text">روی کادر هر روز یادداشت خود را بنویسید. با کلیک روی دایره رنگی کنار تاریخ هر روز می‌توانید رنگ باکس آن روز را تغییر دهید.</p>
+        <div class="acad-scroll">
+          <table class="acad-table">
+            <thead>
+              <tr>
+                <th>هفته</th>
+                <th>شنبه</th>
+                <th>یکشنبه</th>
+                <th>دوشنبه</th>
+                <th>سه‌شنبه</th>
+                <th>چهارشنبه</th>
+                <th>پنجشنبه</th>
+                <th>جمعه</th>
+              </tr>
+            </thead>
+            <tbody id="academicTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="academicModal" type="button">بستن</button>
+      </div>
+    </div>
+  </div>
+
   <!-- مدال خروجی اکسل -->
   <div id="exportModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-content">
@@ -587,9 +719,10 @@
   </div>
 
   <script>
-    // ---------- ۱. تقویم شمسی ----------
+    // ---------- ۱. تقویم شمسی و قمری ----------
     const JALALI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
     const WEEKDAYS_FA = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+    const HIJRI_MONTHS = ["محرم", "صفر", "ربیع‌الاول", "ربیع‌الثانی", "جمادی‌الاول", "جمادی‌الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذی‌القعده", "ذی‌الحجه"];
 
     function gregorianToJalali(gy, gm, gd) {
       const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -630,6 +763,7 @@
       return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
     }
 
+    // مناسبت‌های ثابت شمسی
     const FIXED_SOLAR_OCCASIONS = {
       "01-01": { list: ["جشن نوروز / جشن سال نو"], holiday: true },
       "01-02": { list: ["عید نوروز"], holiday: true },
@@ -656,18 +790,85 @@
       "12-29": { list: ["روز ملی شدن صنعت نفت ایران"], holiday: true }
     };
 
+    // مناسبت‌های قمری (پویا همراه با تبدیل به هجری قمری)
+    const FIXED_LUNAR_OCCASIONS = {
+      "01-01": { list: ["آغاز سال هجری قمری"], holiday: false },
+      "01-09": { list: ["تاسوعای حسینی"], holiday: true },
+      "01-10": { list: ["عاشورای حسینی"], holiday: true },
+      "02-20": { list: ["اربعین حسینی"], holiday: true },
+      "02-28": { list: ["رحلت رسول اکرم (ص) / شهادت امام حسن مجتبی (ع)"], holiday: true },
+      "02-29": { list: ["شهادت امام رضا (ع)"], holiday: false },
+      "02-30": { list: ["شهادت امام رضا (ع)"], holiday: true },
+      "03-08": { list: ["شهادت امام حسن عسکری (ع)"], holiday: true },
+      "03-17": { list: ["میلاد رسول اکرم (ص) و امام جعفر صادق (ع)"], holiday: true },
+      "06-03": { list: ["شهادت حضرت فاطمه زهرا (س)"], holiday: true },
+      "06-20": { list: ["ولادت حضرت فاطمه زهرا (س) و روز مادر"], holiday: false },
+      "07-01": { list: ["ولادت امام محمد باقر (ع)"], holiday: false },
+      "07-03": { list: ["شهادت امام علی النقی (ع)"], holiday: false },
+      "07-10": { list: ["ولادت امام محمد تقی (ع)"], holiday: false },
+      "07-13": { list: ["ولادت امام علی (ع) و روز پدر"], holiday: true },
+      "07-15": { list: ["وفات حضرت زینب (س)"], holiday: false },
+      "07-25": { list: ["شهادت امام موسی کاظم (ع)"], holiday: false },
+      "07-27": { list: ["مبعث رسول اکرم (ص)"], holiday: true },
+      "08-03": { list: ["ولادت امام حسین (ع) و روز پاسدار"], holiday: false },
+      "08-04": { list: ["ولادت حضرت ابوالفضل (ع) و روز جانباز"], holiday: false },
+      "08-05": { list: ["ولادت امام سجاد (ع)"], holiday: false },
+      "08-15": { list: ["ولادت حضرت قائم (عج) / نیمه شعبان"], holiday: true },
+      "09-15": { list: ["ولادت امام حسن مجتبی (ع)"], holiday: false },
+      "09-19": { list: ["ضربت خوردن امام علی (ع) / شب قدر"], holiday: false },
+      "09-21": { list: ["شهادت امام علی (ع)"], holiday: true },
+      "10-01": { list: ["عید سعید فطر"], holiday: true },
+      "10-02": { list: ["تعطیلی عید سعید فطر"], holiday: true },
+      "10-25": { list: ["شهادت امام جعفر صادق (ع)"], holiday: true },
+      "11-11": { list: ["ولادت امام رضا (ع)"], holiday: false },
+      "12-10": { list: ["عید سعید قربان"], holiday: true },
+      "12-18": { list: ["عید سعید غدیر خم"], holiday: true }
+    };
+
+    let hijriOffsetDays = Number(localStorage.getItem("hijri_offset_days") || 0);
+
+    function getHijriInfo(dateObj) {
+      const adjusted = new Date(dateObj.getTime());
+      adjusted.setDate(adjusted.getDate() + hijriOffsetDays);
+      try {
+        const fmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+          year: "numeric", month: "numeric", day: "numeric"
+        });
+        const parts = fmt.formatToParts(adjusted);
+        const hy = Number(parts.find((p) => p.type === "year").value);
+        const hm = Number(parts.find((p) => p.type === "month").value);
+        const hd = Number(parts.find((p) => p.type === "day").value);
+        const key = `${String(hm).padStart(2, "0")}-${String(hd).padStart(2, "0")}`;
+        const occ = FIXED_LUNAR_OCCASIONS[key];
+        return {
+          hy, hm, hd,
+          text: `${toPersianDigits(hd)} ${HIJRI_MONTHS[hm - 1] || ""} ${toPersianDigits(hy)}`,
+          occasions: occ ? occ.list : [],
+          isHoliday: occ ? occ.holiday : false
+        };
+      } catch {
+        return { hy: 0, hm: 0, hd: 0, text: "", occasions: [], isHoliday: false };
+      }
+    }
+
     function getJalaliInfo(dateObj) {
       const { jy, jm, jd } = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate());
       const weekdayIndex = dateObj.getDay();
       const shortKey = `${String(jm).padStart(2, "0")}-${String(jd).padStart(2, "0")}`;
-      const entry = FIXED_SOLAR_OCCASIONS[shortKey];
+      const solar = FIXED_SOLAR_OCCASIONS[shortKey];
+      const hijri = getHijriInfo(dateObj);
       const isFriday = weekdayIndex === 5;
+      const combinedOccasions = [
+        ...(solar ? solar.list : []),
+        ...(hijri.occasions || [])
+      ];
       return {
         jy, jm, jd,
         weekday: WEEKDAYS_FA[weekdayIndex],
         fullText: `${toPersianDigits(jd)} ${JALALI_MONTHS[jm - 1]} ${toPersianDigits(jy)}`,
-        occasions: entry ? entry.list : (isFriday ? ["جمعه (تعطیل هفتگی)"] : []),
-        isHoliday: entry ? (entry.holiday || isFriday) : isFriday
+        hijriText: hijri.text,
+        occasions: combinedOccasions.length ? combinedOccasions : (isFriday ? ["جمعه (تعطیل هفتگی)"] : []),
+        isHoliday: (solar ? solar.holiday : false) || hijri.isHoliday || isFriday
       };
     }
 
@@ -914,7 +1115,121 @@
       cloudSyncTimer = setTimeout(() => syncWithGoogleDrive(false), 1500);
     }
 
-    // ---------- ۳. رابط کاربری، ساعت‌ها، هشتگ‌ها و تودو ----------
+    // ---------- ۳. تقویم تحصیلی (۱۴ شهریور تا ۱۸ دی | امتحانات: ۲۸ آذر تا ۱۸ دی) ----------
+    const ACAD_COLORS = ["", "#dcfce7", "#dbeafe", "#fef3c7", "#fce7f3", "#ede9fe", "#fee2e2"];
+
+    async function renderAcademicCalendar() {
+      const tbody = document.getElementById("academicTableBody");
+      tbody.innerHTML = "";
+
+      const nowInfo = getJalaliInfo(new Date());
+      // اگر در نیمه دوم سال (شهریور تا اسفند) هستیم سال ترم = سال جاری، وگرنه سال قبل
+      const termStartYear = nowInfo.jm >= 6 ? nowInfo.jy : nowInfo.jy - 1;
+      const startDate = jalaliToGregorian(termStartYear, 6, 14);      // ۱۴ شهریور
+      const examStartDate = jalaliToGregorian(termStartYear, 9, 28);  // ۲۸ آذر
+      const endDate = jalaliToGregorian(termStartYear + 1, 10, 18);   // ۱۸ دی (بازه بعدی: سال میلادی درست از جلالی)
+      const realEndDate = jalaliToGregorian(termStartYear, 10, 18);   // ۱۸ دی همان سال شمسی
+
+      // یافتن شنبه هفته شروع (در JS: شنبه=6، یکشنبه=0، ...)
+      const gridStart = new Date(startDate.getTime());
+      const startDow = gridStart.getDay(); // 0=Sun..6=Sat
+      const daysSinceSaturday = (startDow + 1) % 7;
+      gridStart.setDate(gridStart.getDate() - daysSinceSaturday);
+
+      const allEntries = await getAllEntries();
+      const acadMap = {};
+      allEntries.forEach((e) => {
+        if (e.hour === "meta_acad") acadMap[e.dateKey] = e.data || { text: "", color: "" };
+      });
+
+      const todayKey = formatDateKey(new Date());
+      let cursor = new Date(gridStart.getTime());
+      let weekNum = 1;
+
+      while (cursor <= realEndDate) {
+        const tr = document.createElement("tr");
+        let weekHasExam = false;
+        const weekCells = [];
+
+        for (let d = 0; d < 7; d++) {
+          const cellDate = new Date(cursor.getTime());
+          const dateKey = formatDateKey(cellDate);
+          const jInfo = getJalaliInfo(cellDate);
+          const inTerm = cellDate >= startDate && cellDate <= realEndDate;
+          const isExam = cellDate >= examStartDate && cellDate <= realEndDate;
+          if (isExam) weekHasExam = true;
+
+          weekCells.push({ cellDate, dateKey, jInfo, inTerm, isExam });
+          cursor.setDate(cursor.getDate() + 1);
+        }
+
+        if (weekHasExam) tr.classList.add("acad-week-exam");
+
+        const weekTd = document.createElement("td");
+        weekTd.className = "acad-week-cell";
+        weekTd.innerHTML = `هفته ${toPersianDigits(weekNum)}` + (weekHasExam ? `<div class="exam-badge">امتحانات</div>` : "");
+        tr.appendChild(weekTd);
+
+        weekCells.forEach(({ dateKey, jInfo, inTerm, isExam }) => {
+          const td = document.createElement("td");
+          td.className = "acad-day-cell" +
+            (!inTerm ? " out-of-term" : "") +
+            (isExam ? " is-exam-day" : "") +
+            (dateKey === todayKey ? " is-today" : "");
+
+          const saved = acadMap[dateKey] || { text: "", color: "" };
+          if (saved.color) td.style.backgroundColor = saved.color;
+
+          const topDiv = document.createElement("div");
+          topDiv.className = "acad-day-top";
+
+          const dateSpan = document.createElement("span");
+          dateSpan.className = "acad-day-date";
+          dateSpan.textContent = `${toPersianDigits(jInfo.jd)} ${JALALI_MONTHS[jInfo.jm - 1]}`;
+
+          const colorBtn = document.createElement("button");
+          colorBtn.type = "button";
+          colorBtn.className = "acad-color-btn";
+          colorBtn.title = "تغییر رنگ این روز";
+          colorBtn.style.backgroundColor = saved.color || "#ffffff";
+
+          const noteTa = document.createElement("textarea");
+          noteTa.className = "acad-day-note";
+          noteTa.placeholder = inTerm ? "..." : "";
+          noteTa.value = saved.text || "";
+
+          let currentColor = saved.color || "";
+          const persistAcad = async () => {
+            await saveMetaEntry(dateKey, "acad", { text: noteTa.value, color: currentColor });
+          };
+
+          colorBtn.addEventListener("click", () => {
+            const idx = ACAD_COLORS.indexOf(currentColor);
+            currentColor = ACAD_COLORS[(idx + 1) % ACAD_COLORS.length];
+            td.style.backgroundColor = currentColor || "";
+            colorBtn.style.backgroundColor = currentColor || "#ffffff";
+            persistAcad();
+          });
+
+          let acadTimer;
+          noteTa.addEventListener("input", () => {
+            clearTimeout(acadTimer);
+            acadTimer = setTimeout(persistAcad, 300);
+          });
+
+          topDiv.appendChild(dateSpan);
+          topDiv.appendChild(colorBtn);
+          td.appendChild(topDiv);
+          td.appendChild(noteTa);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+        weekNum++;
+      }
+    }
+
+    // ---------- ۴. رابط کاربری، ساعت‌ها، هشتگ‌ها و تودو ----------
     const START_HOUR = 5;
     const END_HOUR = 23;
     const PRESET_COLORS = ["#dcfce7", "#dbeafe", "#fef3c7", "#fce7f3", "#ede9fe", "#fee2e2", "#e0f2fe"];
@@ -1094,6 +1409,7 @@
 
       document.getElementById("jalaliDateDisplay").textContent = info.fullText;
       document.getElementById("weekdayDisplay").textContent = info.weekday;
+      document.getElementById("hijriDateDisplay").textContent = info.hijriText ? `(${info.hijriText})` : "";
       document.getElementById("jumpDay").value = info.jd;
       document.getElementById("jumpMonth").value = info.jm;
       document.getElementById("jumpYear").value = info.jy;
@@ -1117,7 +1433,6 @@
         showSaveStatus("خطا در دسترسی به حافظه مرورگر.");
       }
 
-      // بارگذاری تودو، ساعت بیداری، ساعت خواب و نظر کلی
       currentTodos = Array.isArray(metaMap["meta_todos"]) ? metaMap["meta_todos"] : [];
       renderTodoList(dateKey);
 
@@ -1135,14 +1450,12 @@
       container.innerHTML = "";
       let filledCount = 0;
 
-      // باکس ویژه ۲۳ تا ۵ بامداد (قبل از ساعت ۵)
       const nightData = entryMap["night_23_5"] || { text: "", color: "", tags: [] };
       if (nightData.text && nightData.text.trim()) filledCount++;
       container.appendChild(
         buildHourCard(dateKey, "night_23_5", "ساعت ۲۳ تا ۵ بامداد", true, nightData)
       );
 
-      // ساعت‌های ۵ تا ۲۳
       for (let h = START_HOUR; h < END_HOUR; h++) {
         const data = entryMap[h] || { text: "", color: "", tags: [] };
         if (data.text && data.text.trim()) filledCount++;
@@ -1255,6 +1568,20 @@
         document.getElementById("googleSyncBtn").textContent = "سینک با گوگل ✓";
         syncWithGoogleDrive(true);
       }
+
+      // تنظیم ±۱ روز قمری
+      document.getElementById("hijriOffsetBtn").addEventListener("click", () => {
+        const next = hijriOffsetDays === 0 ? -1 : hijriOffsetDays === -1 ? 1 : 0;
+        hijriOffsetDays = next;
+        localStorage.setItem("hijri_offset_days", String(hijriOffsetDays));
+        renderDay();
+      });
+
+      // باز کردن تقویم تحصیلی
+      document.getElementById("openAcademicBtn").addEventListener("click", async () => {
+        await renderAcademicCalendar();
+        document.getElementById("academicModal").classList.remove("hidden");
+      });
 
       // افزودن آیتم به لیست تودو
       const addTodo = async () => {
