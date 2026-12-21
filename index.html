@@ -1274,76 +1274,7 @@
           const saved = acadMap[dateKey] || { text: "", color: "" };
           if (saved.color) td.style.backgroundColor = saved.color;
 
-          const topDiv = document.createElement("div");
-          topDiv.className = "acad-day-top";
-          const dateSpan = document.createElement("span");
-          dateSpan.className = "acad-day-date";
-          dateSpan.textContent = `${toPersianDigits(jInfo.jd)} ${JALALI_MONTHS[jInfo.jm - 1]}`;
-          dateSpan.style.cursor = "pointer";
-          dateSpan.style.userSelect = "none";
-          dateSpan.title = "برای تغییر رنگ کلیک کنید";
-
-          // چرخه رنگ‌ها: سفید، قرمز، زرد، سبز
-          const colorPalette = ["", "#fee2e2", "#fef9c3", "#dcfce7"];
-
-          // اعمال رنگ ذخیره‌شده روی پس‌زمینه خانه (td)
-          if (currentColor) {
-            td.style.backgroundColor = currentColor;
-          }
-
-// ۱. ساخت تاریخ (dateSpan)
-          const dateSpan = document.createElement("span");
-          dateSpan.className = "acad-day-date";
-          dateSpan.textContent = `${toPersianDigits(jInfo.jd)} ${JALALI_MONTHS[jInfo.jm - 1]}`;
-          dateSpan.style.cursor = "pointer";
-          dateSpan.style.userSelect = "none";
-          dateSpan.title = "برای تغییر رنگ کلیک کنید";
-
-          // ۲. ساخت کادر یادداشت (noteTa)
-          const noteTa = document.createElement("textarea");
-          noteTa.className = "acad-day-note";
-          noteTa.placeholder = inTerm ? "رویداد" : "";
-          noteTa.value = saved.text || "";
-
-          // ۳. تعریف رنگ فعلی و تابع ذخیره‌سازی
-          let currentColor = saved.color || "";
-          const persistAcad = async () => {
-            await saveMetaEntry(dateKey, "acad", { text: noteTa.value, color: currentColor });
-          };
-
-          // ۴. چرخه رنگ‌ها: سفید، قرمز، زرد، سبز
-          const colorPalette = ["", "#fee2e2", "#fef9c3", "#dcfce7"];
-          if (currentColor) {
-            td.style.backgroundColor = currentColor;
-          }
-
-          // ۵. تغییر رنگ و ذخیره با کلیک روی خود تاریخ
-          dateSpan.addEventListener("click", async () => {
-            const idx = colorPalette.indexOf(currentColor);
-            const nextIdx = (idx + 1) % colorPalette.length;
-            currentColor = colorPalette[nextIdx];
-            td.style.backgroundColor = currentColor;
-            await persistAcad();
-          });
-
-          // ۶. ذخیره خودکار متن رویداد هنگام تایپ
-          let acadTimer;
-          noteTa.addEventListener("input", () => {
-            clearTimeout(acadTimer);
-            acadTimer = setTimeout(persistAcad, 300);
-          });
-          
-          let acadTimer;
-          noteTa.addEventListener("input", () => {
-            clearTimeout(acadTimer);
-            acadTimer = setTimeout(persistAcad, 300);
-          });
-
-          topDiv.appendChild(dateSpan);
-          topDiv.appendChild(colorBtn);
-          td.appendChild(topDiv);
-          td.appendChild(noteTa);
-          tr.appendChild(td);
+ const dateSpan
         });
 
         tbody.appendChild(tr);
