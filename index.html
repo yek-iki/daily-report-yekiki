@@ -556,42 +556,53 @@
 /* تقویم تحصیلی */
   .acad-scroll {
     overflow-x: auto;
-    display: flex;
-    justify-content: center;      /* وسط‌چین شدن کل جدول در صفحه */
+    width: 100%;
   }
 
   .acad-table {
-    width: fit-content;           /* عرض فقط به اندازه محتوا (افقی کمتر) */
-    min-width: auto;              /* حذف محدودیت قبلی 720px تا باریک‌تر شود */
-    margin: 0 auto;               /* وسط‌چین */
+    width: 100% !important;
+    min-width: 0 !important;      /* حذف حداقل عرض قبلی برای جا شدن در کادر */
+    table-layout: fixed !important; /* تقسیم مساوی و فشرده عرض بین ستون‌ها */
     border-collapse: collapse;
-    font-size: 0.78rem;
+    font-size: 0.72rem !important; /* کمی ریزتر برای جمع‌وجور شدن افقی */
   }
 
-  .acad-table th, .acad-table td {
+  .acad-table th,
+  .acad-table td {
     border: 1px solid var(--border);
-    padding: 4px 6px;
-    text-align: center;           /* وسط‌چین شدن تاریخ و مشخصات */
-    vertical-align: middle;       /* وسط‌چین عمودی */
+    padding: 3px 2px !important;   /* کاهش فاصله چپ و راست */
+    text-align: center !important; /* وسط‌چین */
+    vertical-align: middle !important;
+    word-wrap: break-word;
   }
 
-  .acad-table th {
-    background: #ecfccb;
-    color: var(--primary-dark);
-    font-weight: 700;
-    text-align: center;
-    padding: 6px 6px;
+  /* وسط‌چین کردن ردیف تاریخ و دایره رنگی داخل هر خانه */
+  .acad-table td > div {
+    display: flex !important;
+    flex-direction: column !important; /* دایره و تاریخ زیر هم (یا برای کنار هم بنویس row) */
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    text-align: center !important;
+  }
+
+  /* وسط‌چین کردن متن و input/textarea رویداد */
+  .acad-table td input,
+  .acad-table td textarea {
+    width: 100% !important;
+    text-align: center !important;
+    padding: 2px !important;
+    font-size: 0.7rem !important;
   }
 
   .acad-week-cell {
-    width: 68px;                  /* کمی باریک‌تر از 78px قبلی */
+    width: 48px !important;        /* باریک کردن ستون هفته */
     background: #f8faf3;
-    text-align: center;
+    text-align: center !important;
     vertical-align: middle !important;
     font-weight: 700;
     color: var(--primary-dark);
   }
-
   .acad-week-exam .acad-week-cell {
     background: #fee2e2;
     color: #991b1b;
