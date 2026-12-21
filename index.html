@@ -1209,10 +1209,6 @@
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => syncWithGoogleDrive(false), 1500);
     }
-
-    // ---------- ۳. تقویم تحصیلی (۱۴ شهریور تا ۱۸ دی | امتحانات: ۲۸ آذر تا ۱۸ دی) ----------
-    const ACAD_COLORS = ["", "#dcfce7", "#dbeafe", "#fef3c7", "#fce7f3", "#ede9fe", "#fee2e2"];
-
 async function renderAcademicCalendar() {
       const tbody = document.getElementById("academicTableBody");
       if (!tbody) return;
@@ -1328,6 +1324,9 @@ async function renderAcademicCalendar() {
         weekNum++;
       }
     }
+    // ---------- ۳. تقویم تحصیلی (۱۴ شهریور تا ۱۸ دی | امتحانات: ۲۸ آذر تا ۱۸ دی) ----------
+    const ACAD_COLORS = ["", "#dcfce7", "#dbeafe", "#fef3c7", "#fce7f3", "#ede9fe", "#fee2e2"];
+
 
       const todayKey = formatDateKey(new Date());
       let cursor = new Date(gridStart.getTime());
