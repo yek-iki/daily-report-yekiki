@@ -66,6 +66,33 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
+.app-header {
+      transition: padding 0.22s ease, border-radius 0.22s ease;
+    }
+
+    /* حالت جمع‌شده هنگام اسکرول */
+    .app-header.is-scrolled {
+      padding: 8px 14px;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+    }
+
+    .app-header.is-scrolled .header-top,
+    .app-header.is-scrolled .occasions-box,
+    .app-header.is-scrolled .quick-tools,
+    .app-header.is-scrolled .weekday-row,
+    .app-header.is-scrolled .holiday-badge {
+      display: none !important;
+    }
+
+    .app-header.is-scrolled .date-navigator {
+      padding: 6px 10px;
+      margin: 0;
+    }
+
+    .app-header.is-scrolled .jalali-date {
+      font-size: 1rem;
+    }
 
     .app-title { font-size: 1.15rem; font-weight: 700; }
     .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
