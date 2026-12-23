@@ -1937,7 +1937,7 @@
         }, 350);
       });
 
-const jumpToggleBtn = document.getElementById("jumpToggleBtn");
+      const jumpToggleBtn = document.getElementById("jumpToggleBtn");
       const jumpMenu = document.getElementById("jumpMenu");
       const jumpGoBtn = document.getElementById("jumpGoBtn");
 
@@ -2026,57 +2026,7 @@ const jumpToggleBtn = document.getElementById("jumpToggleBtn");
           console.warn("ثبت Service Worker انجام نشد:", err);
         });
       }
-      
-// ایجاد نوار تاریخ شناور
-      const floatingBar = document.createElement("div");
-      floatingBar.className = "floating-date-bar";
-      document.body.appendChild(floatingBar);
-
-      const appHeader = document.querySelector(".app-header");
-      if (appHeader) {
-        // برداشتن حالت چسبان از هدر اصلی تا همراه صفحه اسکرول شود
-        appHeader.style.position = "relative";
-      }
-
-      const updateFloatingDate = () => {
-        const dateEl = document.querySelector(".jalali-date");
-        if (dateEl) floatingBar.textContent = dateEl.textContent;
-      };
-
-      // نمایش نوار شناور به محض رد شدن از هدر اصلی
-      window.addEventListener("scroll", () => {
-        if (!appHeader) return;
-        const headerBottom = appHeader.getBoundingClientRect().bottom;
-        if (headerBottom < 0) {
-          updateFloatingDate();
-          floatingBar.classList.add("visible");
-        } else {
-          floatingBar.classList.remove("visible");
-        }
-      }, { passive: true });
-    });
-    const jumpToggleBtn = document.getElementById("jumpToggleBtn");
-const jumpMenu = document.getElementById("jumpMenu");
-
-if (jumpToggleBtn && jumpMenu) {
-  jumpToggleBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    jumpMenu.classList.toggle("open");
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!jumpMenu.contains(e.target) && e.target !== jumpToggleBtn) {
-      jumpMenu.classList.remove("open");
-    }
-  });
-
-  const jumpGoBtn = document.getElementById("jumpGoBtn");
-  if (jumpGoBtn) {
-    jumpGoBtn.addEventListener("click", () => {
-      jumpMenu.classList.remove("open");
-    });
-  }
-}
+     });
   </script>
 </body>
 </html>
