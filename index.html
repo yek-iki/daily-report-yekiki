@@ -29,7 +29,39 @@
       --radius: 14px;
       --shadow: 0 2px 10px rgba(77, 124, 15, 0.08);
     }
+/* تم آبی */
+html.theme-blue {
+  --primary: #0284c7;
+  --primary-dark: #0369a1;
+  --accent: #f59e0b;
+  --bg: #f0f9ff;
+  --card: #ffffff;
+  --text: #0c4a6e;
+  --border: #bae6fd;
+}
 
+/* تم بنفش */
+html.theme-purple {
+  --primary: #7c3aed;
+  --primary-dark: #5b21b6;
+  --accent: #ec4899;
+  --bg: #f5f3ff;
+  --card: #ffffff;
+  --text: #2e1065;
+  --border: #ddd6fe;
+}
+
+/* تم تاریک (شب) */
+html.theme-dark {
+  --primary: #16a34a;
+  --primary-dark: #14532d;
+  --accent: #f59e0b;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+}
     * {
       box-sizing: border-box;
       margin: 0;
@@ -753,7 +785,8 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
           </div>
           <button type="button" class="jump-go-btn" id="jumpGoBtn">برو</button>
         </div>
-        <button id="fontSizeBtn" class="nav-btn" type="button" title="تغییر اندازه فونت">آ±</button>
+        <button id="fontSizeBtn" class="nav-btn" type="button" title="تغییر اندازه فونت">Aa±</button>
+        <button id="themeBtn" class="nav-btn" type="button" title="تغییر تم">🎨</button>
       </div>
     </div>
   </header>
@@ -2101,6 +2134,27 @@ if (fontSizeBtn) {
     const current = localStorage.getItem("app_font_size") || "font-md";
     const nextIndex = (fontSizes.indexOf(current) + 1) % fontSizes.length;
     applyFontSize(fontSizes[nextIndex]);
+  });
+}
+      const themeBtn = document.getElementById("themeBtn");
+const themes = ["theme-default", "theme-blue", "theme-purple", "theme-dark"];
+
+const applyTheme = (themeName) => {
+  document.documentElement.classList.remove(...themes);
+  if (themeName !== "theme-default") {
+    document.documentElement.classList.add(themeName);
+  }
+  localStorage.setItem("app_theme", themeName);
+};
+
+// بارگذاری تم ذخیره‌شده هنگام باز شدن صفحه
+applyTheme(localStorage.getItem("app_theme") || "theme-default");
+
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    const current = localStorage.getItem("app_theme") || "theme-default";
+    const nextIndex = (themes.indexOf(current) + 1) % themes.length;
+    applyTheme(themes[nextIndex]);
   });
 }
      });
