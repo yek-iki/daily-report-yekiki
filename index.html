@@ -15,6 +15,7 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 </head>
+
 <style>
     :root {
       --primary: #65a30d;
@@ -604,71 +605,73 @@
       .jalali-date { font-size: 1.05rem; }
       .quick-tools, .tools-actions { justify-content: center; }
     }
-  }
-  .jump-dropdown {
-  position: relative;
-  display: inline-block;
-}
 
-.jump-menu {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 200;
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-  min-width: 220px;
-}
+    .jump-dropdown {
+      position: relative;
+      display: inline-block;
+    }
 
-.jump-menu.open {
-  display: block;
-}
+    .jump-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: auto;
+      z-index: 200;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      min-width: 220px;
+    }
 
-.jump-row {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
-}
+    .jump-menu.open {
+      display: block;
+    }
 
-.jump-row select {
-  flex: 1;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--text);
-  font-size: 0.85rem;
-}
+    .jump-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
 
-.jump-go-btn {
-  width: 100%;
-  background: var(--primary);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 7px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
+    .jump-row select {
+      flex: 1;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .jump-go-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
   
 <body>
-  <header class="app-header">
+
+<header class="app-header">
     <div class="header-top">
       <div style="display:flex; align-items:center; gap:8px;">
         <img src="icons/logo4.webp" alt="لوگو" style="width:36px; height:36px; border-radius:10px; object-fit:cover; background:#fff;" />
         <h1 class="app-title">دفتر ثبت فعالیت روزانه</h1>
       </div>
       <div class="header-actions">
-        <button id="openAcademicBtn" class="btn btn-secondary" type="button">🗓️</button>
+        <button id="openAcademicBtn" class="btn btn-secondary" type="button">تقویم</button>
         <button id="todayBtn" class="btn btn-outline" type="button">امروز</button>
-        <button id="installBtn" class="btn btn-accent hidden" title="نصب برنامه" type="button">نصب برنامه</button>
+        <button id="installBtn" class="btn btn-accent hidden" title="نصب" type="button">نصب برنامه</button>
       </div>
     </div>
 
@@ -676,7 +679,9 @@
       <span id="occasionsDisplay">در حال بارگذاری مناسبت‌ها...</span>
       <button id="hijriOffsetBtn" class="hijri-offset-btn" type="button" title="هماهنگ‌سازی روز قمری با اعلام رسمی ماه">تنظیم روز قمری</button>
     </div>
-      <div class="tools-actions">
+
+    <div class="tools-actions" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:8px;">
         <div class="export-dropdown">
           <button id="exportMenuBtn" class="btn btn-primary" type="button" title="خروجی و پشتیبان‌گیری" aria-label="خروجی و پشتیبان‌گیری">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;">
@@ -692,33 +697,34 @@
         </div>
         <button id="googleSyncBtn" class="btn btn-accent" type="button">ورود با گوگل (همگام سازی)</button>
       </div>
-        <div class="jump-dropdown">
-         <button type="button" class="nav-btn" id="jumpToggleBtn">رفتن به تاریخ ▾</button>
-         <div class="jump-menu" id="jumpMenu">
-         <div class="jump-row">
-           <select id="jumpDay"></select>
-           <select id="jumpMonth"></select>
-           <select id="jumpYear"></select>
-         </div>
+
+      <div class="jump-dropdown">
+        <button type="button" class="nav-btn" id="jumpToggleBtn">رفتن به تاریخ ▾</button>
+        <div class="jump-menu" id="jumpMenu">
+          <div class="jump-row">
+            <select id="jumpDay"></select>
+            <select id="jumpMonth"></select>
+            <select id="jumpYear"></select>
+          </div>
           <button type="button" class="jump-go-btn" id="jumpGoBtn">برو</button>
         </div>
       </div>
     </div>
   </header>
-  
-    <div class="date-navigator">
-      <button id="prevDayBtn" class="nav-btn" aria-label="روز قبل">« روز قبل</button>
-      <div class="current-date-box">
-        <div id="jalaliDateDisplay" class="jalali-date">...</div>
-        <div class="weekday-row">
-          <span id="weekdayDisplay">...</span>
-          <span id="hijriDateDisplay"></span>
-        </div>
-        <div id="holidayBadge" class="holiday-badge hidden">تعطیل رسمی</div>
+
+  <div class="date-navigator">
+    <button id="prevDayBtn" class="nav-btn" aria-label="روز قبل">« روز قبل</button>
+    <div class="current-date-box">
+      <div id="jalaliDateDisplay" class="jalali-date">...</div>
+      <div class="weekday-row">
+        <span id="weekdayDisplay">...</span>
+        <span id="hijriDateDisplay"></span>
       </div>
-      <button id="nextDayBtn" class="nav-btn" aria-label="روز بعد">روز بعد »</button>
+      <div id="holidayBadge" class="holiday-badge hidden">تعطیل رسمی</div>
     </div>
-  
+    <button id="nextDayBtn" class="nav-btn" aria-label="روز بعد">روز بعد »</button>
+  </div>
+
   <main class="container">
     <section class="status-bar">
       <span id="saveStatus">همه تغییرات در حافظه دستگاه ذخیره می‌شوند.</span>
