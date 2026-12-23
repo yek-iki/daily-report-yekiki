@@ -88,45 +88,35 @@
                   padding 0.28s ease;
     }
 
-    /* حالت جمع‌شده هنگام اسکرول */
+/* نوار جمع‌شده که فقط هنگام اسکرول به نرمی از بالا سر می‌خورد */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    /* تغییر شکل نرم با transform بدون لگ */
     .app-header.is-scrolled {
-      padding: 8px 14px;
-      border-bottom-left-radius: 14px;
-      border-bottom-right-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
     }
 
-    .app-header.is-scrolled .header-top,
-    .app-header.is-scrolled .occasions-box,
-    .app-header.is-scrolled .quick-tools,
-    .app-header.is-scrolled .weekday-row,
-    .app-header.is-scrolled .holiday-badge {
-      max-height: 0;
+    /* بخش‌هایی که مخفی می‌شوند با grid-template-rows نرم‌تر از max-height هستند */
+    .header-collapse-wrapper {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  opacity 0.25s ease;
+    }
+
+    .header-collapse-inner {
+      overflow: hidden;
+    }
+
+    .app-header.is-scrolled .header-collapse-wrapper {
+      grid-template-rows: 0fr;
       opacity: 0;
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-      pointer-events: none;
     }
-
-    .app-header .date-navigator {
-      transition: padding 0.28s ease, margin 0.28s ease;
-    }
-
-    .app-header.is-scrolled .date-navigator {
-      padding: 6px 10px;
-      margin: 0;
-    }
-
-    .app-header .jalali-date {
-      transition: font-size 0.28s ease;
-    }
-
-    .app-header.is-scrolled .jalali-date {
-      font-size: 1rem;
-    }
-
+    
     .app-title { font-size: 1.15rem; font-weight: 700; }
     .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
