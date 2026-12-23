@@ -66,8 +66,26 @@
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
-.app-header {
-      transition: padding 0.22s ease, border-radius 0.22s ease;
+
+    .app-header {
+      transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-radius 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    /* انیمیشن نرم برای بخش‌هایی که جمع می‌شوند */
+    .app-header .header-top,
+    .app-header .occasions-box,
+    .app-header .quick-tools,
+    .app-header .weekday-row,
+    .app-header .holiday-badge {
+      max-height: 200px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s ease,
+                  margin 0.28s ease,
+                  padding 0.28s ease;
     }
 
     /* حالت جمع‌شده هنگام اسکرول */
@@ -75,6 +93,7 @@
       padding: 8px 14px;
       border-bottom-left-radius: 14px;
       border-bottom-right-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
 
     .app-header.is-scrolled .header-top,
@@ -82,12 +101,26 @@
     .app-header.is-scrolled .quick-tools,
     .app-header.is-scrolled .weekday-row,
     .app-header.is-scrolled .holiday-badge {
-      display: none !important;
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      pointer-events: none;
+    }
+
+    .app-header .date-navigator {
+      transition: padding 0.28s ease, margin 0.28s ease;
     }
 
     .app-header.is-scrolled .date-navigator {
       padding: 6px 10px;
       margin: 0;
+    }
+
+    .app-header .jalali-date {
+      transition: font-size 0.28s ease;
     }
 
     .app-header.is-scrolled .jalali-date {
@@ -1967,13 +2000,18 @@
           console.warn("ثبت Service Worker انجام نشد:", err);
         });
       }
-
-      // جمع شدن هدر هنگام اسکرول
+      
+     // جمع شدن نرم هدر هنگام اسکرول (بدون پرش)
       const appHeader = document.querySelector(".app-header");
+      let isHeaderCollapsed = false;
+
       window.addEventListener("scroll", () => {
-        if (window.scrollY > 80) {
+        const y = window.scrollY;
+        if (!isHeaderCollapsed && y > 100) {
+          isHeaderCollapsed = true;
           appHeader.classList.add("is-scrolled");
-        } else {
+        } else if (isHeaderCollapsed && y < 20) {
+          isHeaderCollapsed = false;
           appHeader.classList.remove("is-scrolled");
         }
       }, { passive: true });
