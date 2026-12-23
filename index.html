@@ -97,15 +97,16 @@
       cursor: pointer;
     }
 
-    .current-date-box {
-      text-align: center;
-      flex: 1;
-      background: rgba(255, 255, 255, 0.16); /* رنگ سفید نیمه‌شفاف */
-      border: 1px solid rgba(255, 255, 255, 0.25); /* حاشیه ظریف */
-      padding: 6px 12px; /* فاصله متن از لبه‌های باکس */
-      border-radius: 12px; /* گردی گوشه‌ها */
-      margin: 0 4px; /* کمی فاصله از دکمه‌های روز قبل و بعد */
-    }
+      .current-date-box { text-align: center; flex: 1; }
+    .jalali-date { font-size: 1.1rem; font-weight: 700; }
+    .weekday-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      opacity: 0.95;
+      flex-wrap: wrap;
 
     .holiday-badge {
       display: inline-block;
