@@ -663,6 +663,31 @@
       font-weight: 600;
       cursor: pointer;
     }
+  
+  /* ۱. اجازه دادن به دکمه‌ها که در صورت کمبود جا به خط بعد بروند */
+    .tools-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    /* ۲. جمع‌وجور کردن دکمه‌های داخل هدر تا راحت‌تر کنار هم جا شوند */
+    .tools-actions .btn,
+    .tools-actions .nav-btn {
+      font-size: 0.78rem;
+      padding: 6px 9px;
+      white-space: nowrap;
+    }
+
+    /* ۳. جلوگیری از بیرون زدن منوی رفتن به تاریخ از لبه چپ صفحه */
+    .jump-menu {
+      max-width: calc(100vw - 24px);
+      left: 0;
+      right: auto;
+    }
   </style>
   
 <body>
