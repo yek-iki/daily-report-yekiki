@@ -1575,7 +1575,10 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
 
           const dateSpan = document.createElement("span");
           dateSpan.className = "acad-day-date";
-          dateSpan.textContent = `${toPersianDigits(jInfo.jd)} ${JALALI_MONTHS[jInfo.jm - 1]}`;
+          const showMonth = jInfo.jd === 1 || dateKey === formatDateKey(gridStart);
+          dateSpan.textContent = showMonth
+            ? `${toPersianDigits(jInfo.jd)} ${JALALI_MONTHS[jInfo.jm - 1]}`
+            : toPersianDigits(jInfo.jd);
           dateSpan.title = "برای تغییر رنگ کلیک کنید";
 
           const noteTa = document.createElement("textarea");
