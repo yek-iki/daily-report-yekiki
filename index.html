@@ -1937,10 +1937,30 @@
         }, 350);
       });
 
-      document.getElementById("jumpBtn").addEventListener("click", () => {
-        currentDate = jalaliToGregorian(Number(yearSel.value), Number(monthSel.value), Number(daySel.value));
-        renderDay();
-      });
+const jumpToggleBtn = document.getElementById("jumpToggleBtn");
+      const jumpMenu = document.getElementById("jumpMenu");
+      const jumpGoBtn = document.getElementById("jumpGoBtn");
+
+      if (jumpToggleBtn && jumpMenu) {
+        jumpToggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          jumpMenu.classList.toggle("open");
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!jumpMenu.contains(e.target) && e.target !== jumpToggleBtn) {
+            jumpMenu.classList.remove("open");
+          }
+        });
+      }
+
+      if (jumpGoBtn) {
+        jumpGoBtn.addEventListener("click", () => {
+          currentDate = jalaliToGregorian(Number(yearSel.value), Number(monthSel.value), Number(daySel.value));
+          renderDay();
+          if (jumpMenu) jumpMenu.classList.remove("open");
+        });
+      }
       document.getElementById("prevDayBtn").addEventListener("click", () => { currentDate.setDate(currentDate.getDate() - 1); renderDay(); });
       document.getElementById("nextDayBtn").addEventListener("click", () => { currentDate.setDate(currentDate.getDate() + 1); renderDay(); });
       document.getElementById("todayBtn").addEventListener("click", () => { currentDate = new Date(); renderDay(); });
