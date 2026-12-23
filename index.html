@@ -1416,7 +1416,7 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
       cloudSyncTimer = setTimeout(() => syncWithGoogleDrive(false), 1500);
     }
 
-// ---------- ۳. تقویم تحصیلی ----------
+    // ---------- ۳. تقویم تحصیلی ----------
     function getAcadTermConfig() {
       try {
         const saved = JSON.parse(localStorage.getItem("acad_term_config"));
@@ -1454,7 +1454,8 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
       const nextYear = Number(cfg.startYear) + 1;
       titleEl.textContent = `تقویم تحصیلی — ترم ${cfg.term} سال ${toPersianDigits(cfg.startYear)} - ${toPersianDigits(nextYear)}`;
     }
-async function renderAcademicCalendar() {
+
+    async function renderAcademicCalendar() {
       const tbody = document.getElementById("academicTableBody");
       if (!tbody) return;
       tbody.innerHTML = "";
@@ -1463,23 +1464,41 @@ async function renderAcademicCalendar() {
       updateAcadHeaderTitle(termCfg);
       const y = Number(termCfg.startYear);
       let startDate, examStartDate, realEndDate;
-      let pauseStart = null, pauseEnd = null;
+      let pauseRanges = [];
 
       if (termCfg.term === "دوم") {
-        startDate = jalaliToGregorian(y, 10, 19);        // ۱۹ دی
-        examStartDate = jalaliToGregorian(y + 1, 3, 20); // ۲۰ خرداد
-        realEndDate = jalaliToGregorian(y + 1, 4, 4);    // ۴ تیر
-        pauseStart = jalaliToGregorian(y, 11, 24);       // شروع بدون شماره: ۲۴ بهمن
-        pauseEnd = jalaliToGregorian(y + 1, 1, 14);      // پایان بدون شماره: ۱۴ فروردین
+        if (y === 1404) {
+          // ترم دوم ۱۴۰۴ - ۱۴۰۵
+          startDate = jalaliToGregorian(1404, 10, 27);      // ۲۷ دی ۱۴۰۴
+          examStartDate = jalaliToGregorian(1405, 4, 6);    // ۶ تیر ۱۴۰۵
+          realEndDate = jalaliToGregorian(1405, 4, 26);     // ۲۶ تیر ۱۴۰۵
+          pauseRanges = [
+            { start: jalaliToGregorian(1404, 12, 9), end: jalaliToGregorian(1405, 1, 14) }, // ۹ اسفند تا ۱۴ فروردین
+            { start: jalaliToGregorian(1405, 3, 23), end: jalaliToGregorian(1405, 4, 5) }   // ۲۳ خرداد تا ۵ تیر
+          ];
+        } else {
+          // ترم دوم ۱۴۰۵ - ۱۴۰۶ (و سایر سال‌ها)
+          startDate = jalaliToGregorian(y, 10, 19);         // ۱۹ دی
+          examStartDate = jalaliToGregorian(y + 1, 3, 20);  // ۲۰ خرداد
+          realEndDate = jalaliToGregorian(y + 1, 4, 4);     // ۴ تیر
+          pauseRanges = [
+            { start: jalaliToGregorian(y, 11, 24), end: jalaliToGregorian(y + 1, 1, 14) }   // ۲۴ بهمن تا ۱۴ فروردین
+          ];
+        }
       } else if (termCfg.term === "تابستان") {
-        startDate = jalaliToGregorian(y + 1, 4, 20);     // ۲۰ تیر
-        examStartDate = jalaliToGregorian(y + 1, 5, 25); // ۲۵ مرداد
-        realEndDate = jalaliToGregorian(y + 1, 6, 5);    // ۵ شهریور
+        startDate = jalaliToGregorian(y + 1, 4, 20);        // ۲۰ تیر
+        examStartDate = jalaliToGregorian(y + 1, 5, 25);    // ۲۵ مرداد
+        realEndDate = jalaliToGregorian(y + 1, 6, 5);       // ۵ شهریور
+      } else if (y === 1404) {
+        // ترم اول ۱۴۰۴ - ۱۴۰۵
+        startDate = jalaliToGregorian(1404, 6, 15);         // ۱۵ شهریور ۱۴۰۴
+        examStartDate = jalaliToGregorian(1404, 10, 6);     // ۶ دی ۱۴۰۴
+        realEndDate = jalaliToGregorian(1404, 10, 26);      // ۲۶ دی ۱۴۰۴
       } else {
-        // ترم اول (پیش‌فرض ۱۴۰۵ - ۱۴۰۶)
-        startDate = jalaliToGregorian(y, 6, 14);         // ۱۴ شهریور
-        examStartDate = jalaliToGregorian(y, 9, 28);     // ۲۸ آذر
-        realEndDate = jalaliToGregorian(y, 10, 18);      // ۱۸ دی
+        // ترم اول ۱۴۰۵ - ۱۴۰۶ (و سایر سال‌ها)
+        startDate = jalaliToGregorian(y, 6, 14);            // ۱۴ شهریور
+        examStartDate = jalaliToGregorian(y, 9, 28);        // ۲۸ آذر
+        realEndDate = jalaliToGregorian(y, 10, 18);         // ۱۸ دی
       }
 
       const gridStart = new Date(startDate.getTime());
@@ -1522,7 +1541,7 @@ async function renderAcademicCalendar() {
           cursor.setDate(cursor.getDate() + 1);
         }
 
-        const isPauseWeek = pauseStart && pauseEnd && weekStart >= pauseStart && weekStart <= pauseEnd;
+        const isPauseWeek = pauseRanges.some(r => weekStart >= r.start && weekStart <= r.end);
 
         if (weekHasExam) tr.classList.add("acad-week-exam");
 
@@ -1591,7 +1610,7 @@ async function renderAcademicCalendar() {
         tbody.appendChild(tr);
       }
     }
- 
+
     // ---------- ۴. رابط کاربری، ساعت‌ها، هشتگ‌ها و تودو ----------
     const START_HOUR = 5;
     const END_HOUR = 23;
