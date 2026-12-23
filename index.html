@@ -51,16 +51,51 @@ html.theme-purple {
   --border: #ddd6fe;
 }
 
-/* تم تاریک (شب) */
+/* تم شب (سیاه مطلق) */
 html.theme-dark {
-  --primary: #16a34a;
-  --primary-dark: #14532d;
-  --accent: #f59e0b;
-  --bg: #0f172a;
-  --card: #1e293b;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --border: #334155;
+  --primary: #111111;
+  --primary-dark: #000000;
+  --accent: #333333;
+  --bg: #000000;
+  --card: #0a0a0a;
+  --text: #e5e5e5;
+  --muted: #888888;
+  --border: #222222;
+}
+
+/* سیاه کردن باکس‌های ورودی، دکمه‌ها، منوها و بخش‌هایی که رنگ ثابت دارند */
+html.theme-dark input,
+html.theme-dark textarea,
+html.theme-dark select,
+html.theme-dark .export-menu,
+html.theme-dark .jump-menu,
+html.theme-dark .modal-content,
+html.theme-dark .modal-header,
+html.theme-dark .todo-item,
+html.theme-dark .tag-chip,
+html.theme-dark .acad-day-cell,
+html.theme-dark .acad-week-cell,
+html.theme-dark .acad-table th {
+  background: #0a0a0a !important;
+  color: #e5e5e5 !important;
+  border-color: #262626 !important;
+}
+
+html.theme-dark .hour-label {
+  background: #1a1a1a;
+  color: #e5e5e5;
+}
+
+html.theme-dark .export-menu button:hover {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+html.theme-dark .app-header,
+html.theme-dark .date-navigator,
+html.theme-dark .occasions-box {
+  background: #050505 !important;
+  border-bottom: 1px solid #222222;
 }
     * {
       box-sizing: border-box;
