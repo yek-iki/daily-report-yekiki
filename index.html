@@ -605,6 +605,57 @@
       .quick-tools, .tools-actions { justify-content: center; }
     }
   }
+  .jump-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.jump-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 200;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  min-width: 220px;
+}
+
+.jump-menu.open {
+  display: block;
+}
+
+.jump-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.jump-row select {
+  flex: 1;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.jump-go-btn {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
   </style>
   
 <body>
@@ -1978,6 +2029,28 @@
         }
       }, { passive: true });
     });
+    const jumpToggleBtn = document.getElementById("jumpToggleBtn");
+const jumpMenu = document.getElementById("jumpMenu");
+
+if (jumpToggleBtn && jumpMenu) {
+  jumpToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    jumpMenu.classList.toggle("open");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!jumpMenu.contains(e.target) && e.target !== jumpToggleBtn) {
+      jumpMenu.classList.remove("open");
+    }
+  });
+
+  const jumpGoBtn = document.getElementById("jumpGoBtn");
+  if (jumpGoBtn) {
+    jumpGoBtn.addEventListener("click", () => {
+      jumpMenu.classList.remove("open");
+    });
+  }
+}
   </script>
 </body>
 </html>
