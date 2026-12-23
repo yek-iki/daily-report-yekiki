@@ -1991,18 +1991,31 @@
         });
       }
       
-     // جمع شدن نرم هدر هنگام اسکرول (بدون پرش)
-      const appHeader = document.querySelector(".app-header");
-      let isHeaderCollapsed = false;
+// ایجاد نوار تاریخ شناور
+      const floatingBar = document.createElement("div");
+      floatingBar.className = "floating-date-bar";
+      document.body.appendChild(floatingBar);
 
+      const appHeader = document.querySelector(".app-header");
+      if (appHeader) {
+        // برداشتن حالت چسبان از هدر اصلی تا همراه صفحه اسکرول شود
+        appHeader.style.position = "relative";
+      }
+
+      const updateFloatingDate = () => {
+        const dateEl = document.querySelector(".jalali-date");
+        if (dateEl) floatingBar.textContent = dateEl.textContent;
+      };
+
+      // نمایش نوار شناور به محض رد شدن از هدر اصلی
       window.addEventListener("scroll", () => {
-        const y = window.scrollY;
-        if (!isHeaderCollapsed && y > 100) {
-          isHeaderCollapsed = true;
-          appHeader.classList.add("is-scrolled");
-        } else if (isHeaderCollapsed && y < 20) {
-          isHeaderCollapsed = false;
-          appHeader.classList.remove("is-scrolled");
+        if (!appHeader) return;
+        const headerBottom = appHeader.getBoundingClientRect().bottom;
+        if (headerBottom < 0) {
+          updateFloatingDate();
+          floatingBar.classList.add("visible");
+        } else {
+          floatingBar.classList.remove("visible");
         }
       }, { passive: true });
     });
