@@ -1416,13 +1416,36 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
       cloudSyncTimer = setTimeout(() => syncWithGoogleDrive(false), 1500);
     }
 
-    // ---------- ۳. تقویم تحصیلی ----------
+// ---------- ۳. تقویم تحصیلی ----------
     function getAcadTermConfig() {
       try {
         const saved = JSON.parse(localStorage.getItem("acad_term_config"));
         if (saved && saved.term && saved.startYear) return saved;
       } catch {}
-      return { term: "اول", startYear: 1405 };
+
+      // تشخیص خودکار ترم فعلی بر اساس تاریخ امروز
+      const j = getJalaliInfo(new Date());
+      const y = j.jy;
+      const m = j.jm;
+      const d = j.jd;
+
+      // ترم اول: از ۱۴ شهریور (۶/۱۴) تا ۱۸ دی (۱۰/۱۸)
+      if ((m === 6 && d >= 14) || (m >= 7 && m <= 9) || (m === 10 && d <= 18)) {
+        return { term: "اول", startYear: y };
+      }
+
+      // ترم دوم: از ۱۹ دی (۱۰/۱۹) تا پایان سال (همان startYear)
+      if ((m === 10 && d >= 19) || m === 11 || m === 12) {
+        return { term: "دوم", startYear: y };
+      }
+
+      // ترم دوم: از ۱ فروردین تا ۴ تیر (۴/۴) — سال شروع ترم، سال قبل است
+      if ((m >= 1 && m <= 3) || (m === 4 && d <= 4)) {
+        return { term: "دوم", startYear: y - 1 };
+      }
+
+      // تابستان: از ۵ تیر تا ۱۳ شهریور — سال شروعِ سال تحصیلی، سال قبل است
+      return { term: "تابستان", startYear: y - 1 };
     }
 
     function updateAcadHeaderTitle(cfg) {
