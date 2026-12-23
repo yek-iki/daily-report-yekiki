@@ -701,9 +701,11 @@
       left: 0;
       right: auto;
     }
-  html.font-sm { font-size: 14px; }
-  html.font-md { font-size: 16px; } /* حالت پیش‌فرض */
-  html.font-lg { font-size: 18px; }
+html.font-xs { font-size: 12px; } /* ۲ شماره کوچک‌تر */
+html.font-sm { font-size: 14px; } /* ۱ شماره کوچک‌تر */
+html.font-md { font-size: 16px; } /* حالت پیش‌فرض */
+html.font-lg { font-size: 18px; } /* ۱ شماره بزرگ‌تر */
+html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
   </style>
   
 <body>
@@ -2074,26 +2076,32 @@
           console.warn("ثبت Service Worker انجام نشد:", err);
         });
       }
-      const fontSizeBtn = document.getElementById("fontSizeBtn");
-      const fontSizes = ["font-md", "font-lg", "font-sm"];
-      const fontLabels = { "font-sm": "آ−", "font-md": "آ", "font-lg": "آ+" };
-      
-      const applyFontSize = (sizeClass) => {
-        document.documentElement.classList.remove(...fontSizes);
-        document.documentElement.classList.add(sizeClass);
-        localStorage.setItem("app_font_size", sizeClass);
-        if (fontSizeBtn) fontSizeBtn.textContent = fontLabels[sizeClass] || "آ±";
-      };
-      
-      // بارگذاری سایز ذخیره‌شده هنگام باز شدن صفحه
-      applyFontSize(localStorage.getItem("app_font_size") || "font-md");
-      
-      if (fontSizeBtn) {
-        fontSizeBtn.addEventListener("click", () => {
-          const current = localStorage.getItem("app_font_size") || "font-md";
-          const nextIndex = (fontSizes.indexOf(current) + 1) % fontSizes.length;
-          applyFontSize(fontSizes[nextIndex]);
-        });
+const fontSizeBtn = document.getElementById("fontSizeBtn");
+const fontSizes = ["font-md", "font-lg", "font-xl", "font-xs", "font-sm"];
+const fontLabels = {
+  "font-xs": "آ−−",
+  "font-sm": "آ−",
+  "font-md": "آ",
+  "font-lg": "آ+",
+  "font-xl": "آ++"
+};
+
+const applyFontSize = (sizeClass) => {
+  document.documentElement.classList.remove(...fontSizes);
+  document.documentElement.classList.add(sizeClass);
+  localStorage.setItem("app_font_size", sizeClass);
+  if (fontSizeBtn) fontSizeBtn.textContent = fontLabels[sizeClass] || "آ±";
+};
+
+// بارگذاری سایز ذخیره‌شده هنگام باز شدن صفحه
+applyFontSize(localStorage.getItem("app_font_size") || "font-md");
+
+if (fontSizeBtn) {
+  fontSizeBtn.addEventListener("click", () => {
+    const current = localStorage.getItem("app_font_size") || "font-md";
+    const nextIndex = (fontSizes.indexOf(current) + 1) % fontSizes.length;
+    applyFontSize(fontSizes[nextIndex]);
+  });
 }
      });
   </script>
