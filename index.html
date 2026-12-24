@@ -128,7 +128,7 @@ html.theme-dark .btn-primary {
 
     body, button, input, select, textarea {
       font-family: "Vazirmatn", "Segoe UI", Tahoma, Arial, sans-serif;
-      font-style: normal;
+      font-: normal;
       font-weight: 400;
     }
 
@@ -856,7 +856,22 @@ html.theme-dark .btn-primary {
   line-height: 1;
   flex: 0 0 auto;
 }
-  
+  .todo-item span.todo-badge {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: fit-content !important;
+  padding: 0 4px !important;
+  font-size: 0.56rem !important;
+  line-height: 1.2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+}
+
+.todo-item > span:not(.todo-badge) {
+  flex: 1 1 auto !important;
+}
 </style>
   
 <body>
