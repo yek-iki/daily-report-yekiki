@@ -791,28 +791,40 @@ html.theme-dark .btn-primary {
       left: 0;
       right: auto;
     }
-html.font-xs { font-size: 12px; } /* ۲ شماره کوچک‌تر */
-html.font-sm { font-size: 14px; } /* ۱ شماره کوچک‌تر */
-html.font-md { font-size: 16px; } /* حالت پیش‌فرض */
-html.font-lg { font-size: 18px; } /* ۱ شماره بزرگ‌تر */
-html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
-
-  .todo-move-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 0.72rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.todo-move-btn:hover {
-  background: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
-}
-  
+    html.font-xs { font-size: 12px; } /* ۲ شماره کوچک‌تر */
+    html.font-sm { font-size: 14px; } /* ۱ شماره کوچک‌تر */
+    html.font-md { font-size: 16px; } /* حالت پیش‌فرض */
+    html.font-lg { font-size: 18px; } /* ۱ شماره بزرگ‌تر */
+    html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
+    
+    .todo-item.moved {
+      opacity: 0.75;
+    }
+    .todo-item.moved span {
+      text-decoration: none;
+    }
+    .todo-badge {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .todo-badge.moved-to {
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+    .todo-badge.moved-from {
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+    .todo-badge.done-at {
+      border-color: #16a34a;
+      color: #15803d;
+    }
+      
 </style>
   
 <body>
@@ -1651,18 +1663,26 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
       if (el) el.textContent = message;
     }
 
+ function formatShortJalali(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const j = getJalaliInfo(new Date(y, m - 1, d));
+      return `${toPersianDigits(j.jd)} ${JALALI_MONTHS[j.jm - 1]}`;
+    }
+
     function renderTodoList(dateKey) {
       const listEl = document.getElementById("todoList");
       listEl.innerHTML = "";
       currentTodos.forEach((todo, idx) => {
         const item = document.createElement("div");
-        item.className = "todo-item" + (todo.done ? " done" : "");
+        item.className = "todo-item" + (todo.done ? " done" : "") + (todo.movedTo ? " moved" : "");
 
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = !!todo.done;
+        cb.disabled = !!todo.movedTo;
         cb.addEventListener("change", async () => {
           currentTodos[idx].done = cb.checked;
+          currentTodos[idx].doneAt = cb.checked ? formatDateKey(new Date()) : "";
           renderTodoList(dateKey);
           await saveMetaEntry(dateKey, "todos", currentTodos);
           showSaveStatus(isTokenValid() ? "تغییرات ذخیره شد (در حال همگام سازی...)" : "ذخیره شد.");
@@ -1671,32 +1691,64 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
         const textSpan = document.createElement("span");
         textSpan.textContent = todo.text;
 
-        const moveBtn = document.createElement("button");
-        moveBtn.type = "button";
-        moveBtn.className = "todo-move-btn";
-        moveBtn.title = "انتقال به فردا";
-        moveBtn.textContent = "منتقل شد";
-        moveBtn.addEventListener("click", async () => {
-          const movedTodo = { text: todo.text, done: false };
+        item.appendChild(cb);
+        item.appendChild(textSpan);
 
-          // ۱. حذف از لیست امروز
-          currentTodos.splice(idx, 1);
-          renderTodoList(dateKey);
-          await saveMetaEntry(dateKey, "todos", currentTodos);
+        // اگر این کار از روز دیگری آمده باشد
+        if (todo.movedFrom) {
+          const fromBadge = document.createElement("span");
+          fromBadge.className = "todo-badge moved-from";
+          fromBadge.textContent = `↙ از ${formatShortJalali(todo.movedFrom)}`;
+          item.appendChild(fromBadge);
+        }
 
-          // ۲. اضافه کردن به لیست فردا
-          const [y, m, d] = dateKey.split("-").map(Number);
-          const nextDate = new Date(y, m - 1, d + 1);
-          const nextDateKey = formatDateKey(nextDate);
+        // اگر این کار به روز دیگری منتقل شده باشد
+        if (todo.movedTo) {
+          const toBadge = document.createElement("span");
+          toBadge.className = "todo-badge moved-to";
+          toBadge.textContent = `↗ به ${formatShortJalali(todo.movedTo)}`;
+          item.appendChild(toBadge);
+        } else {
+          // دکمه «منتقل شد» فقط برای کارهایی که هنوز منتقل نشده‌اند
+          const moveBtn = document.createElement("button");
+          moveBtn.type = "button";
+          moveBtn.className = "todo-move-btn";
+          moveBtn.title = "انتقال به فردا";
+          moveBtn.textContent = "منتقل شد";
+          moveBtn.addEventListener("click", async () => {
+            const [y, m, d] = dateKey.split("-").map(Number);
+            const nextDate = new Date(y, m - 1, d + 1);
+            const nextDateKey = formatDateKey(nextDate);
 
-          const nextEntries = await getEntriesByDate(nextDateKey);
-          const nextTodoEntry = nextEntries.find((e) => e.hour === "meta_todos");
-          const nextTodos = Array.isArray(nextTodoEntry?.data) ? [...nextTodoEntry.data] : [];
-          nextTodos.push(movedTodo);
-          await saveMetaEntry(nextDateKey, "todos", nextTodos);
+            // ۱. علامت‌گذاری روی همین کار در لیست امروز (بدون حذف)
+            currentTodos[idx].movedTo = nextDateKey;
+            currentTodos[idx].done = false;
+            renderTodoList(dateKey);
+            await saveMetaEntry(dateKey, "todos", currentTodos);
 
-          showSaveStatus("به لیست فردا منتقل شد.");
-        });
+            // ۲. اضافه کردن به لیست فردا همراه با ثبت مبدأ
+            const nextEntries = await getEntriesByDate(nextDateKey);
+            const nextTodoEntry = nextEntries.find((e) => e.hour === "meta_todos");
+            const nextTodos = Array.isArray(nextTodoEntry?.data) ? [...nextTodoEntry.data] : [];
+            nextTodos.push({
+              text: todo.text,
+              done: false,
+              movedFrom: todo.movedFrom || dateKey
+            });
+            await saveMetaEntry(nextDateKey, "todos", nextTodos);
+
+            showSaveStatus(`به ${formatShortJalali(nextDateKey)} منتقل شد.`);
+          });
+          item.appendChild(moveBtn);
+        }
+
+        // نمایش تاریخ انجام شدن
+        if (todo.done && todo.doneAt) {
+          const doneBadge = document.createElement("span");
+          doneBadge.className = "todo-badge done-at";
+          doneBadge.textContent = `✓ ${formatShortJalali(todo.doneAt)}`;
+          item.appendChild(doneBadge);
+        }
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -1710,9 +1762,6 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
           showSaveStatus(isTokenValid() ? "حذف شد (در حال همگام سازی...)" : "ذخیره شد.");
         });
 
-        item.appendChild(cb);
-        item.appendChild(textSpan);
-        item.appendChild(moveBtn);
         item.appendChild(delBtn);
         listEl.appendChild(item);
       });
