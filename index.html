@@ -1761,7 +1761,8 @@ html.theme-dark .btn-primary {
           toBadge.className = "todo-badge moved-to";
           toBadge.textContent = `↗ به ${formatShortJalali(todo.movedTo)}`;
           item.appendChild(toBadge);
-        } else {
+        } else if(!todo.done){
+          
           // دکمه «منتقل شد» فقط برای کارهایی که هنوز منتقل نشده‌اند
           const moveBtn = document.createElement("button");
           moveBtn.type = "button";
