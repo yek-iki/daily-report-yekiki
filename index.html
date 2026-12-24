@@ -796,7 +796,24 @@ html.font-sm { font-size: 14px; } /* ۱ شماره کوچک‌تر */
 html.font-md { font-size: 16px; } /* حالت پیش‌فرض */
 html.font-lg { font-size: 18px; } /* ۱ شماره بزرگ‌تر */
 html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
-  </style>
+
+  .todo-move-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.todo-move-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+  
+</style>
   
 <body>
 
@@ -1654,6 +1671,33 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
         const textSpan = document.createElement("span");
         textSpan.textContent = todo.text;
 
+        const moveBtn = document.createElement("button");
+        moveBtn.type = "button";
+        moveBtn.className = "todo-move-btn";
+        moveBtn.title = "انتقال به فردا";
+        moveBtn.textContent = "منتقل شد";
+        moveBtn.addEventListener("click", async () => {
+          const movedTodo = { text: todo.text, done: false };
+
+          // ۱. حذف از لیست امروز
+          currentTodos.splice(idx, 1);
+          renderTodoList(dateKey);
+          await saveMetaEntry(dateKey, "todos", currentTodos);
+
+          // ۲. اضافه کردن به لیست فردا
+          const [y, m, d] = dateKey.split("-").map(Number);
+          const nextDate = new Date(y, m - 1, d + 1);
+          const nextDateKey = formatDateKey(nextDate);
+
+          const nextEntries = await getEntriesByDate(nextDateKey);
+          const nextTodoEntry = nextEntries.find((e) => e.hour === "meta_todos");
+          const nextTodos = Array.isArray(nextTodoEntry?.data) ? [...nextTodoEntry.data] : [];
+          nextTodos.push(movedTodo);
+          await saveMetaEntry(nextDateKey, "todos", nextTodos);
+
+          showSaveStatus("به لیست فردا منتقل شد.");
+        });
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "todo-del-btn";
@@ -1668,6 +1712,7 @@ html.font-xl { font-size: 20px; } /* ۲ شماره بزرگ‌تر */
 
         item.appendChild(cb);
         item.appendChild(textSpan);
+        item.appendChild(moveBtn);
         item.appendChild(delBtn);
         listEl.appendChild(item);
       });
