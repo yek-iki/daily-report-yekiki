@@ -1634,7 +1634,7 @@ html.theme-dark .btn-primary {
         if (pauseMatch) {
           weekTd.innerHTML = `<span style="font-size:0.75rem; font-weight:600;">${pauseMatch.label || "تعطیل"}</span>`;
         } else {
-          const isVirtualWeek = (term === "دوم") && (weekNum === 5 || weekNum === 6);
+        const isVirtualWeek = (getAcadTermConfig().term === "دوم") && (weekNum === 5 || weekNum === 6);    
           weekTd.innerHTML =
             `هفته ${toPersianDigits(weekNum)}` +
             (isVirtualWeek ? `<div class="exam-badge" style="background:#f59e0b; color:#111;">مجازی</div>` : "") +
