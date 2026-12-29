@@ -1515,12 +1515,12 @@ html.theme-dark .btn-primary {
         return { term: "دوم", startYear: y };
       }
 
-      // ترم دوم: از ۱ فروردین تا ۴ تیر (۴/۴) — سال شروع ترم، سال قبل است
-      if ((m >= 1 && m <= 3) || (m === 4 && d <= 4)) {
+      // ترم دوم: از ۱ فروردین تا ۱۸ تیر (۴/۱۸) — سال شروع ترم، سال قبل است
+      if ((m >= 1 && m <= 3) || (m === 4 && d <= 18)) {
         return { term: "دوم", startYear: y - 1 };
       }
 
-      // تابستان: از ۵ تیر تا ۱۳ شهریور — سال شروعِ سال تحصیلی، سال قبل است
+      // تابستان: از ۱۹ تیر تا ۱۳ شهریور — سال شروعِ سال تحصیلی، سال قبل است
       return { term: "تابستان", startYear: y - 1 };
     }
 
@@ -1553,13 +1553,17 @@ html.theme-dark .btn-primary {
             { start: jalaliToGregorian(1405, 3, 23), end: jalaliToGregorian(1405, 4, 5) }   // ۲۳ خرداد تا ۵ تیر
           ];
         } else {
-          // ترم دوم ۱۴۰۵ - ۱۴۰۶ (و سایر سال‌ها)
-          startDate = jalaliToGregorian(y, 10, 19);         // ۱۹ دی
-          examStartDate = jalaliToGregorian(y + 1, 3, 20);  // ۲۰ خرداد
-          realEndDate = jalaliToGregorian(y + 1, 4, 4);     // ۴ تیر
+    } else {
+          // ترم دوم ۱۴۰۵ - ۱۴۰۶ (و سایر سال‌ها) مطابق با تقویم جدید
+          startDate = jalaliToGregorian(y, 10, 19);          // ۱۹ دی ۱۴۰۵
+          examStartDate = jalaliToGregorian(y + 1, 3, 29);   // ۲۹ خرداد ۱۴۰۶
+          realEndDate = jalaliToGregorian(y + 1, 4, 18);     // ۱۸ تیر ۱۴۰۶
           pauseRanges = [
-            { start: jalaliToGregorian(y, 11, 24), end: jalaliToGregorian(y + 1, 1, 14) }   // ۲۴ بهمن تا ۱۴ فروردین
+            { start: jalaliToGregorian(y, 11, 24), end: jalaliToGregorian(y, 12, 21) },    // ماه رمضان: ۲۴ بهمن تا ۲۱ اسفند
+            { start: jalaliToGregorian(y, 12, 29), end: jalaliToGregorian(y + 1, 1, 13) }, // عید نوروز: ۲۹ اسفند تا ۱۳ فروردین
+            { start: jalaliToGregorian(y + 1, 3, 15), end: jalaliToGregorian(y + 1, 3, 28) } // دهه محرم: ۱۵ تا ۲۸ خرداد
           ];
+        }
         }
       } else if (termCfg.term === "تابستان") {
         startDate = jalaliToGregorian(y + 1, 4, 20);        // ۲۰ تیر
